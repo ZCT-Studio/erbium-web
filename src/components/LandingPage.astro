@@ -196,6 +196,18 @@ const totalSlides = 8;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#f8edf3" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Erbium" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={isEn ? 'https://er.zct-studio.cn/og/en-us.png' : 'https://er.zct-studio.cn/og/zh-cn.png'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.title} />
+    <meta name="twitter:description" content={t.description} />
+    <meta name="twitter:image" content={isEn ? 'https://er.zct-studio.cn/og/en-us.png' : 'https://er.zct-studio.cn/og/zh-cn.png'} />
     <link rel="icon" type="image/png" href={`${base}/proprietary/erbium-logo.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -353,7 +365,18 @@ const totalSlides = 8;
                 </svg>
                 <span class="hb-name">GitHub</span>
                 <span class:list={['hb-stat', { 'is-hidden': !initialStars }]} id="hero-gh-stat">
-                  <strong id="hero-gh-stars">{initialStars}</strong> Stars
+                  <strong id="hero-gh-stars">{initialStars}</strong> {isEn ? 'Stars' : '星标'}
+                  <span
+                    class="hb-fallback-tip"
+                    id="hero-gh-fallback"
+                    data-tooltip={isEn ? 'Build-time snapshot (not live); actual count may differ' : '使用构建时信息（非实时），可能与当前有出入'}
+                    aria-label={isEn ? 'Build-time snapshot (not live)' : '使用构建时信息（非实时）'}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
                 </span>
               </a>
 
@@ -368,7 +391,18 @@ const totalSlides = 8;
                 </svg>
                 <span class="hb-name">CurseForge</span>
                 <span class:list={['hb-stat', { 'is-hidden': !initialDownloads }]} id="hero-cf-stat">
-                  <strong id="hero-cf-downloads">{initialDownloads}</strong> Downloads
+                  <strong id="hero-cf-downloads">{initialDownloads}</strong> {isEn ? 'Downloads' : '下载'}
+                  <span
+                    class="hb-fallback-tip"
+                    id="hero-cf-fallback"
+                    data-tooltip={isEn ? 'Build-time snapshot (not live); actual count may differ' : '使用构建时信息（非实时），可能与当前有出入'}
+                    aria-label={isEn ? 'Build-time snapshot (not live)' : '使用构建时信息（非实时）'}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
                 </span>
               </a>
 
@@ -948,6 +982,7 @@ const totalSlides = 8;
             const wrapEl = document.getElementById('hero-gh-stat');
             if (numEl) numEl.textContent = numFmt.format(data.stargazers_count);
             wrapEl?.classList.remove('is-hidden');
+            document.getElementById('hero-gh-fallback')?.classList.add('is-live');
           }
         })
         .catch(() => {});
@@ -960,6 +995,7 @@ const totalSlides = 8;
             const wrapEl = document.getElementById('hero-cf-stat');
             if (numEl) numEl.textContent = numFmt.format(data.downloads.total);
             wrapEl?.classList.remove('is-hidden');
+            document.getElementById('hero-cf-fallback')?.classList.add('is-live');
           }
         })
         .catch(() => {});
@@ -1418,6 +1454,55 @@ const totalSlides = 8;
         font-size: 0.8rem;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
+      }
+
+      .hb-fallback-tip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 6px;
+        margin: -6px -4px -6px 0;
+        border-radius: 6px;
+        color: var(--dim);
+        transition: color 150ms ease, background-color 150ms ease;
+      }
+
+      .hb-fallback-tip.is-live {
+        display: none;
+      }
+
+      .hb-fallback-tip:hover {
+        color: var(--accent);
+        background-color: rgba(255, 173, 201, 0.12);
+      }
+
+      .hb-fallback-tip::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%) translateY(4px);
+        padding: 4px 10px;
+        border-radius: 6px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        color: var(--ink);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 150ms ease, transform 150ms ease;
+        z-index: 40;
+      }
+
+      .hb-fallback-tip:hover::after,
+      .hb-fallback-tip:focus-visible::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
       }
 
       .hb-stat strong {
