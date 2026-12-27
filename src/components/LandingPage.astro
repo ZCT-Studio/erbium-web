@@ -1,0 +1,2014 @@
+---
+import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
+import { getErbiumStats } from '../lib/stats';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isEn = lang === 'en';
+const commitHash = getCommitHash();
+const buildTimeIso = getBuildTimeIso();
+const buildTimeText = formatLocalizedDateTime(buildTimeIso, isEn ? 'en' : 'zh-CN');
+const stats = await getErbiumStats();
+const fmtNum = (n: number | null) => (typeof n === 'number' ? new Intl.NumberFormat('en-US').format(n) : '');
+const initialStars = fmtNum(stats.githubStars);
+const initialDownloads = fmtNum(stats.curseforgeDownloads);
+
+const wikiHref = isEn ? 'https://wiki.er.zct-studio.cn/en-us/' : 'https://wiki.er.zct-studio.cn/zh-cn/';
+const studioHref = isEn ? 'https://studio.er.zct-studio.cn/en-us/' : 'https://studio.er.zct-studio.cn/zh-cn/';
+const homeZhHref = `${base}/zh-cn/`;
+const homeEnHref = `${base}/en-us/`;
+
+const t = isEn
+  ? {
+      title: 'Erbium · Modern Keybinding Manager & API for Minecraft',
+      description:
+        'A modern keybinding manager and developer API for Minecraft Java Edition with visual keybinder, conflict alerts, unlimited chords, sub-bindings, radial wheels, profiles, and themes.',
+      navHome: 'Home',
+      navFeatures: 'Features',
+      navVersions: 'Versions',
+      navWiki: 'Wiki Docs',
+      navStudio: 'Icon Pack Studio',
+      heroPrefix: 'Reclaim every key in ',
+      heroAccent: 'Minecraft',
+      heroSuffix: '',
+      heroDesc:
+        'A modern keybinding manager for players, modpacks, and servers with visual key search, 4-level conflict alerts, unlimited chords, sub-bindings, radial wheels, and profiles.',
+      heroCta: 'Read the Wiki →',
+
+      s1Title: 'Key Search & Conflict Alerts',
+      s1Desc:
+        'Search keys or categories, filter by conflicts or unbound keys, inspect the Visual Keybinder (with Single-key mode and Alt-click jump), and diagnose overlaps across vanilla and external libraries.',
+      s1Exact: 'Exact conflict',
+      s1ExactDesc: 'Identical shortcut and trigger gesture in the same scope',
+      s1Timing: 'Timing conflict',
+      s1TimingDesc: 'Same shortcut shared by different trigger gestures',
+      s1Partial: 'Key overlap',
+      s1PartialDesc: 'Different shortcuts sharing one or more keys',
+      s1Unknown: 'Unknown scope',
+      s1UnknownDesc: 'Third-party context overlap that cannot be statically verified',
+
+      s2Title: 'Unlimited Chords & Gestures',
+      s2Desc:
+        'Combine any number of keyboard, mouse, and scroll inputs with Single, Double, Hold, Release, or Change triggers. Fine-tune Prefer longer combinations, Strict combination order, custom Chat/Command, and Key Redirects.',
+      s2Row1: 'Chat / Command (/home)',
+      s2Row2: 'Key Redirect → Space',
+      s2Row3: 'Press & Release (Change)',
+
+      s3Title: 'Profiles & Modpack Defaults',
+      s3Desc:
+        'Switch profiles via cards, quick-switch shortcuts, or the Profile Wheel. Bundle _default presets with modpacks, drag-and-drop ZIP archives, and style cards with JSON/JSON5 pixel or text icons.',
+      s3P1Title: 'Player Profile (_user/)',
+      s3P1Desc: 'Always pinned first with personal bindings and third-party mod categories.',
+      s3P2Title: 'Modpack Defaults (_default/)',
+      s3P2Desc: 'Shipped with modpacks; sync to your profile or reset anytime.',
+      s3P3Title: 'Profile Wheel & ZIP Sharing',
+      s3P3Desc: 'Include profiles in the Profile Wheel, drag to reorder, or drop ZIPs to import.',
+
+      s4Title: 'Sub-Bindings',
+      s4Desc:
+        'Attach multiple extra keybindings to the same action—each sub-binding carries its own shortcut and independent trigger gesture (Single, Double, Hold, Release, or Change), alongside unified EMI and libIPN alternate slots.',
+      s4Primary: 'Jump (Primary)',
+      s4Sub1: 'Sub-binding 1',
+      s4Sub2: 'Sub-binding 2',
+      s4Add: '+ Add sub-binding',
+
+      s5Title: 'Action Wheel',
+      s5Desc:
+        'Merge multiple bindings on the same shortcut into one conflict-free radial wheel. Tap for the starred default action, or hold past the threshold to open the wheel—8 slots per page with scroll pagination and custom icons.',
+      s5Center: 'Release to cancel',
+      s5Note: 'Supports Tap default (★), custom display names & icons, slot reordering, and scroll-to-flip pages.',
+
+      s6Title: 'Achievements & Themes',
+      s6Desc:
+        'Start right away with Erbium (default dark) and Erbium Encounter, toggle optional theme decorations, and unlock tiered achievements shared across instances.',
+      s6Th1Name: 'Erbium',
+      s6Th1Sub: 'Default theme · Available out of the box',
+      s6Th2Name: 'Erbium Encounter',
+      s6Th2Sub: 'A little thank-you for 520 downloads · Available out of the box',
+      s6Note: 'Six achievement rarities (Common to Collector), stored at user level across instances.',
+
+      s7Title: 'Compatibility & Platforms',
+      s7Desc:
+        'Unified builds across Minecraft 1.20–26.4.1 with native support for external keybinding libraries such as EMI, REI, MaLiLib, libIPN, and Kuma.',
+      colPlatform: 'Platform',
+      colMc: 'Minecraft versions',
+      colInstall: 'Install path',
+
+      themeAuto: 'System',
+      themeDark: 'Erbium Dark',
+      themeLight: 'Er₂O₃ Light',
+      poweredByPrefix: 'Powered by ',
+      poweredBySuffix: '',
+    }
+  : {
+      title: 'Erbium · Minecraft 现代键位管理与 API',
+      description:
+        '面向玩家、整合包与服务器的 Minecraft 现代键位管理器，提供可视化键位与冲突提醒、无限组合键、子按键、轮盘、档案管理、成就主题及跨平台 API。',
+      navHome: '首页',
+      navFeatures: '核心特性',
+      navVersions: '版本支持',
+      navWiki: 'Wiki 文档',
+      navStudio: '图标包工坊',
+      heroPrefix: '掌控 ',
+      heroAccent: 'Minecraft',
+      heroSuffix: ' 每一颗按键',
+      heroDesc:
+        '面向玩家、整合包与服务器的现代键位管理器，集可视化键位查找、四级冲突标识、无限组合键、子按键、轮盘与档案系统于一体。',
+      heroCta: '阅读 Wiki 快速开始 →',
+
+      s1Title: '按键查找与冲突标识',
+      s1Desc:
+        '按按键或分类即时搜索，配合全部 / 冲突 / 未绑定筛选、可视化键位（支持单键模式与 Alt+左键跳转）及外部库冲突检测，快速定位并跳转冲突项。',
+      s1Exact: '完全冲突',
+      s1ExactDesc: '同一作用域下快捷键与触发手势完全相同',
+      s1Timing: '时序冲突',
+      s1TimingDesc: '同一快捷键绑定了不同的触发手势',
+      s1Partial: '按键重复',
+      s1PartialDesc: '不同快捷键共享了部分按键输入',
+      s1Unknown: '作用域未知',
+      s1UnknownDesc: '第三方上下文无法静态判定是否存在重叠',
+
+      s2Title: '无限组合键与多手势',
+      s2Desc:
+        '不限数量组合键盘、鼠标与滚轮输入，支持单击、双击、长按、释放与变化五种手势；提供组合键择长、组合键严格顺序、自定义聊天／指令与按键重定向。',
+      s2Row1: '聊天／指令 (/home)',
+      s2Row2: '按键重定向 → Space',
+      s2Row3: '按下与松开各触发一次',
+
+      s3Title: '档案与整合包预设',
+      s3Desc:
+        '通过卡片、快捷切换按键或档案轮盘随时切换配置；随整合包分发 _default 预设目录，支持拖拽 ZIP 导入导出与 JSON/JSON5 像素和文字图标。',
+      s3P1Title: '玩家档案 (_user/)',
+      s3P1Desc: '默认置顶保存个人绑定与第三方模组分类，支持一键导出。',
+      s3P2Title: '整合包默认档案 (_default/)',
+      s3P2Desc: '随整合包分发，支持同步到当前档案或随时重置为默认。',
+      s3P3Title: '档案轮盘与 ZIP 分享',
+      s3P3Desc: '自由勾选档案纳入轮盘并拖拽排序，拖入 ZIP 即可自动导入。',
+
+      s4Title: '子按键（多绑定槽位）',
+      s4Desc:
+        '为同一个动作追加多个额外按键绑定，每个子按键都可独立配置快捷键与触发手势（单击 / 双击 / 长按 / 释放 / 变化），并统一管理 EMI 与 libIPN 的备用按键槽位。',
+      s4Primary: '跳跃（主按键）',
+      s4Sub1: '子按键 1',
+      s4Sub2: '子按键 2',
+      s4Add: '＋ 添加子按键',
+
+      s5Title: '按键轮盘',
+      s5Desc:
+        '将同一快捷键上的多个动作合并进无冲突径向轮盘：短按直接触发星标默认项，按住达到长按阈值打开轮盘；每页 8 格，支持滚轮翻页、自定义图标名称与槽位调序。',
+      s5Center: '松开取消',
+      s5Note: '支持一键「全部加入轮盘」、★ 短按默认项与滚轮选择 / 翻页。',
+
+      s6Title: '成就与主题',
+      s6Desc:
+        '开箱即享「铒」与「铒遇」两套原生主题，支持开关主题装饰特效，并通过跨实例共享的六级稀有度成就系统解锁更多主题。',
+      s6Th1Name: '铒（Erbium）',
+      s6Th1Sub: '默认深色主题 · 默认拥有',
+      s6Th2Name: '铒遇（Erbium Encounter）',
+      s6Th2Sub: '献给 520 次下载的小小谢礼 · 默认拥有',
+      s6Note: '成就分为普通 / 优秀 / 稀有 / 史诗 / 传说 / 典藏六级，保存在用户级目录跨实例共享。',
+
+      s7Title: '版本支持与兼容性',
+      s7Desc:
+        '统一构建覆盖 Minecraft 1.20 至 26.4.1，并深度兼容 EMI、REI、MaLiLib、libIPN、Kuma 等外部按键库。',
+      colPlatform: '运行环境',
+      colMc: 'Minecraft 版本',
+      colInstall: '安装位置',
+
+      themeAuto: '跟随系统',
+      themeDark: 'Erbium 深色',
+      themeLight: 'Er₂O₃ 浅色',
+      poweredByPrefix: '使用 ',
+      poweredBySuffix: ' 驱动',
+    };
+
+const totalSlides = 8;
+---
+
+<!DOCTYPE html>
+<html lang={isEn ? 'en' : 'zh-CN'} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" type="image/png" href={`${base}/proprietary/erbium-logo.png`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const m = document.cookie.match(/(?:^|; )erbium_theme=([^;]+)/);
+        const c = m ? decodeURIComponent(m[1]) : null;
+        if (c === 'dark' || c === 'light') localStorage.setItem('starlight-theme', c);
+        else if (c === 'auto') localStorage.removeItem('starlight-theme');
+        const stored = localStorage.getItem('starlight-theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const resolved = stored === 'light' || stored === 'dark' ? stored : prefersLight ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <a href={isEn ? homeEnHref : homeZhHref} class="brand">
+            <img class="brand-icon" src={`${base}/proprietary/erbium-logo.png`} alt="Erbium" width="28" height="28" />
+            <span>Erbium</span>
+          </a>
+          <a
+            href={`https://github.com/ZCT-Studio/erbium-web/commit/${commitHash}`}
+            target="_blank"
+            rel="noreferrer"
+            class="commit-hash"
+            title={`Commit #${commitHash}`}
+          >
+            #{commitHash}
+          </a>
+        </div>
+
+        <nav class="nav-links" aria-label={isEn ? 'Primary navigation' : '主导航'}>
+          <a href="#slide-0" class="active" data-nav-target="home" data-goto="0">{t.navHome}</a>
+          <a href="#slide-1" data-nav-target="features" data-goto="1">{t.navFeatures}</a>
+          <a href="#slide-7" data-nav-target="versions" data-goto="7">{t.navVersions}</a>
+        </nav>
+
+        <div class="header-controls">
+          <a href={wikiHref} class="icon-link" aria-label={t.navWiki} title={t.navWiki}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <line x1="10" y1="9" x2="8" y2="9"></line>
+            </svg>
+          </a>
+
+          <a href={studioHref} class="icon-link" aria-label={t.navStudio} title={t.navStudio}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+            </svg>
+          </a>
+
+          <a
+            href="https://github.com/ZCT-Studio/erbium"
+            target="_blank"
+            rel="noreferrer"
+            class="icon-link"
+            aria-label="GitHub"
+            title="GitHub"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 0.5C5.37 0.5 0 5.87 0 12.5C0 17.8 3.44 22.3 8.21 23.89C8.81 24 9.03 23.63 9.03 23.31C9.03 23.02 9.02 22.07 9.01 21.05C5.67 21.78 4.97 19.63 4.97 19.63C4.42 18.25 3.63 17.88 3.63 17.88C2.55 17.14 3.71 17.15 3.71 17.15C4.91 17.24 5.55 18.39 5.55 18.39C6.62 20.22 8.35 19.69 9.06 19.38C9.17 18.61 9.48 18.08 9.82 17.78C7.16 17.48 4.36 16.45 4.36 11.86C4.36 10.55 4.83 9.48 5.59 8.64C5.47 8.34 5.06 7.12 5.71 5.47C5.71 5.47 6.72 5.15 9.01 6.7C9.97 6.43 10.99 6.3 12.01 6.3C13.03 6.3 14.05 6.43 15.01 6.7C17.3 5.15 18.31 5.47 18.31 5.47C18.96 7.12 18.55 8.34 18.43 8.64C19.19 9.48 19.66 10.55 19.66 11.86C19.66 16.46 16.86 17.48 14.19 17.77C14.62 18.14 15 18.87 15 19.99C15 21.6 14.99 22.9 14.99 23.31C14.99 23.63 15.21 24.01 15.82 23.89C20.58 22.3 24.01 17.8 24.01 12.5C24.01 5.87 18.64 0.5 12 0.5Z"
+              ></path>
+            </svg>
+          </a>
+
+          <div class="segmented" role="group" aria-label="Language">
+            <a href={homeZhHref} class={!isEn ? 'active' : ''} data-set-lang="zh-cn">中</a>
+            <a href={homeEnHref} class={isEn ? 'active' : ''} data-set-lang="en-us">EN</a>
+          </div>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            data-label-auto={t.themeAuto}
+            data-label-dark={t.themeDark}
+            data-label-light={t.themeLight}
+            aria-label={isEn ? 'Cycle theme' : '切换主题'}
+          >
+            <span class="theme-swatch" aria-hidden="true"></span>
+            <span class="theme-label" id="theme-label">{t.themeAuto}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="slide-dots" aria-label="Slide pagination">
+      {Array.from({ length: totalSlides }, (_, idx) => (
+        <a
+          href={`#slide-${idx}`}
+          class:list={['slide-dot', { active: idx === 0 }]}
+          data-dot={idx}
+          data-goto={idx}
+          aria-label={`Slide ${idx}`}
+        />
+      ))}
+    </nav>
+
+    <main class="slides-viewport" id="slides-viewport">
+      <div class="slides-track" id="slides-track">
+        <!-- Slide 0: Home Hero -->
+        <section class="slide slide-hero is-visible" id="slide-0" data-slide="0">
+          <div class="slide-inner hero-copy">
+            <h1>
+              {t.heroPrefix}<span class="hero-accent">{t.heroAccent}</span>{t.heroSuffix}
+            </h1>
+            <p class="hero-desc">{t.heroDesc}</p>
+            <a href={wikiHref} class="hero-cta">{t.heroCta}</a>
+
+            <div class="hero-badges" aria-label={isEn ? 'Project links and stats' : '项目主页与统计'}>
+              <a
+                href="https://github.com/ZCT-Studio/erbium"
+                target="_blank"
+                rel="noreferrer"
+                class="hero-badge"
+              >
+                <svg class="hb-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0.5C5.37 0.5 0 5.87 0 12.5C0 17.8 3.44 22.3 8.21 23.89C8.81 24 9.03 23.63 9.03 23.31C9.03 23.02 9.02 22.07 9.01 21.05C5.67 21.78 4.97 19.63 4.97 19.63C4.42 18.25 3.63 17.88 3.63 17.88C2.55 17.14 3.71 17.15 3.71 17.15C4.91 17.24 5.55 18.39 5.55 18.39C6.62 20.22 8.35 19.69 9.06 19.38C9.17 18.61 9.48 18.08 9.82 17.78C7.16 17.48 4.36 16.45 4.36 11.86C4.36 10.55 4.83 9.48 5.59 8.64C5.47 8.34 5.06 7.12 5.71 5.47C5.71 5.47 6.72 5.15 9.01 6.7C9.97 6.43 10.99 6.3 12.01 6.3C13.03 6.3 14.05 6.43 15.01 6.7C17.3 5.15 18.31 5.47 18.31 5.47C18.96 7.12 18.55 8.34 18.43 8.64C19.19 9.48 19.66 10.55 19.66 11.86C19.66 16.46 16.86 17.48 14.19 17.77C14.62 18.14 15 18.87 15 19.99C15 21.6 14.99 22.9 14.99 23.31C14.99 23.63 15.21 24.01 15.82 23.89C20.58 22.3 24.01 17.8 24.01 12.5C24.01 5.87 18.64 0.5 12 0.5Z" />
+                </svg>
+                <span class="hb-name">GitHub</span>
+                <span class:list={['hb-stat', { 'is-hidden': !initialStars }]} id="hero-gh-stat">
+                  <strong id="hero-gh-stars">{initialStars}</strong> Stars
+                </span>
+              </a>
+
+              <a
+                href="https://www.curseforge.com/minecraft/mc-mods/erbium-ukm"
+                target="_blank"
+                rel="noreferrer"
+                class="hero-badge"
+              >
+                <svg class="hb-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.326 9.214S23.226 8.442 24 6.188h-7.507V4.4H0l2.032 2.358V9.16s5.129-.266 7.11 1.237c2.715 2.517-3.054 5.918-3.054 5.918L5.099 19.6c1.547-1.472 4.497-3.377 9.899-3.285-2.057.65-4.124 1.665-5.735 3.285h10.925l-1.029-3.285s-7.918-4.669-.833-7.101z" />
+                </svg>
+                <span class="hb-name">CurseForge</span>
+                <span class:list={['hb-stat', { 'is-hidden': !initialDownloads }]} id="hero-cf-stat">
+                  <strong id="hero-cf-downloads">{initialDownloads}</strong> Downloads
+                </span>
+              </a>
+
+              {
+                !isEn && (
+                  <a
+                    href="https://www.mcmod.cn/class/33800.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="hero-badge"
+                  >
+                    <svg class="hb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                      <path d="M9 10h6" />
+                      <path d="M9 6h6" />
+                    </svg>
+                    <span class="hb-name">MC百科</span>
+                  </a>
+                )
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 1: Key Search & 4-Level Conflict Alerts -->
+        <section class="slide" id="slide-1" data-slide="1">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s1Title}</h2>
+              <p class="slide-desc">{t.s1Desc}</p>
+            </div>
+            <div class="slide-visual">
+              <div class="mock-search-bar">
+                <span class="mock-search-query">{isEn ? 'Search keys or categories…' : '搜索按键或分类…'}</span>
+                <span class="mock-search-hint">Alt + Click</span>
+              </div>
+              <div class="conflict-grid">
+                <div class="conflict-card" style="--c: var(--conflict-exact)">
+                  <div class="conflict-title">{t.s1Exact}</div>
+                  <p>{t.s1ExactDesc}</p>
+                </div>
+                <div class="conflict-card" style="--c: var(--conflict-timing)">
+                  <div class="conflict-title">{t.s1Timing}</div>
+                  <p>{t.s1TimingDesc}</p>
+                </div>
+                <div class="conflict-card" style="--c: var(--conflict-partial)">
+                  <div class="conflict-title">{t.s1Partial}</div>
+                  <p>{t.s1PartialDesc}</p>
+                </div>
+                <div class="conflict-card" style="--c: var(--conflict-unknown)">
+                  <div class="conflict-title">{t.s1Unknown}</div>
+                  <p>{t.s1UnknownDesc}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 2: Unlimited Chords & Gestures -->
+        <section class="slide" id="slide-2" data-slide="2">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s2Title}</h2>
+              <p class="slide-desc">{t.s2Desc}</p>
+            </div>
+            <div class="slide-visual panel-box">
+              <div class="chord-row">
+                <span class="chord-name">{t.s2Row1}</span>
+                <span class="chord-keys">
+                  <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>
+                </span>
+                <span class="gesture-tag">{isEn ? 'HOLD' : '长按'}</span>
+              </div>
+              <div class="chord-row">
+                <span class="chord-name">{t.s2Row2}</span>
+                <span class="chord-keys"><kbd>R</kbd></span>
+                <span class="gesture-tag">{isEn ? 'SINGLE / DOUBLE' : '单击 / 双击'}</span>
+              </div>
+              <div class="chord-row">
+                <span class="chord-name">{t.s2Row3}</span>
+                <span class="chord-keys"><kbd>Shift</kbd>+<kbd>Space</kbd></span>
+                <span class="gesture-tag">{isEn ? 'RELEASE / CHANGE' : '释放 / 变化'}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3: Profiles & Modpack Defaults (Unified Split Layout) -->
+        <section class="slide" id="slide-3" data-slide="3">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s3Title}</h2>
+              <p class="slide-desc">{t.s3Desc}</p>
+            </div>
+            <div class="slide-visual profiles-stack">
+              <div class="profile-card is-active">
+                <div class="profile-card-head">
+                  <h3>{t.s3P1Title}</h3>
+                  <span class="mono-path">_user/</span>
+                </div>
+                <p>{t.s3P1Desc}</p>
+              </div>
+              <div class="profile-card">
+                <div class="profile-card-head">
+                  <h3>{t.s3P2Title}</h3>
+                  <span class="mono-path">_default/</span>
+                </div>
+                <p>{t.s3P2Desc}</p>
+              </div>
+              <div class="profile-card">
+                <div class="profile-card-head">
+                  <h3>{t.s3P3Title}</h3>
+                  <span class="mono-path">input/ → output/</span>
+                </div>
+                <p>{t.s3P3Desc}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4: Sub-Bindings (Source-Accurate: multiple extra shortcuts per action) -->
+        <section class="slide" id="slide-4" data-slide="4">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s4Title}</h2>
+              <p class="slide-desc">{t.s4Desc}</p>
+            </div>
+            <div class="slide-visual subkey-stage">
+              <div class="subkey-primary">
+                <span class="subkey-primary-name">{t.s4Primary}</span>
+                <span class="chord-keys"><kbd>Space</kbd></span>
+                <span class="gesture-tag">{isEn ? 'Single' : '单击'}</span>
+              </div>
+              <div class="subkey-list">
+                <div class="subkey-row">
+                  <span class="subkey-row-label">{t.s4Sub1}</span>
+                  <span class="chord-keys"><kbd>R</kbd></span>
+                  <span class="gesture-tag">{isEn ? 'Single' : '单击'}</span>
+                </div>
+                <div class="subkey-row">
+                  <span class="subkey-row-label">{t.s4Sub2}</span>
+                  <span class="chord-keys"><kbd>Mouse 4</kbd></span>
+                  <span class="gesture-tag">{isEn ? 'Double' : '双击'}</span>
+                </div>
+                <div class="subkey-add-row">{t.s4Add}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 5: Action Wheel (Source-Accurate: 8 slots/page, Tap default ★, Release to cancel) -->
+        <section class="slide" id="slide-5" data-slide="5">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s5Title}</h2>
+              <p class="slide-desc">{t.s5Desc}</p>
+              <p class="slide-note">{t.s5Note}</p>
+            </div>
+            <div class="slide-visual wheel-stage">
+              <svg class="wheel-svg" viewBox="0 0 340 340" aria-hidden="true">
+                <!-- 8-slot wheel matching WheelOverlay.PAGE_SIZE = 8 -->
+                <circle cx="170" cy="170" r="142" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5" />
+                <!-- Highlighted top sector (-112.5deg to -67.5deg) -->
+                <path
+                  d="M115.66 38.81 A142 142 0 0 1 224.34 38.81 L193.73 112.71 A62 62 0 0 0 146.27 112.71 Z"
+                  fill="var(--bg-active)"
+                  stroke="var(--accent)"
+                  stroke-width="1.5"
+                />
+                <!-- 8 radial dividers at 22.5 + 45*k deg -->
+                <line x1="115.66" y1="38.81" x2="146.27" y2="112.71" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="224.34" y1="38.81" x2="193.73" y2="112.71" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="301.19" y1="115.66" x2="227.29" y2="146.27" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="301.19" y1="224.34" x2="227.29" y2="193.73" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="224.34" y1="301.19" x2="193.73" y2="227.29" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="115.66" y1="301.19" x2="146.27" y2="227.29" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="38.81" y1="224.34" x2="112.71" y2="193.73" stroke="var(--border)" stroke-width="1.2" />
+                <line x1="38.81" y1="115.66" x2="112.71" y2="146.27" stroke="var(--border)" stroke-width="1.2" />
+                <!-- Center deadzone hub -->
+                <circle cx="170" cy="170" r="62" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.5" />
+                <text x="170" y="166" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">{t.s5Center}</text>
+                <text x="170" y="184" text-anchor="middle" fill="var(--dim)" font-size="10.5" font-family="var(--font-mono)">1 / 2</text>
+                <!-- 8 labels centered at r=104 (zero overflow) -->
+                <text x="170" y="70" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700">★ {isEn ? 'Tap' : '默认'}</text>
+                <text x="243" y="101" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">Map</text>
+                <text x="274" y="174" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">Sort</text>
+                <text x="243" y="247" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">Zoom</text>
+                <text x="170" y="278" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">/home</text>
+                <text x="97" y="247" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">EMI</text>
+                <text x="66" y="174" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">IPN</text>
+                <text x="97" y="101" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">Chat</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Achievements & Themes (Source-Accurate names: 铒 & 铒遇) -->
+        <section class="slide" id="slide-6" data-slide="6">
+          <div class="slide-inner split-layout">
+            <div class="slide-copy">
+              <h2>{t.s6Title}</h2>
+              <p class="slide-desc">{t.s6Desc}</p>
+              <p class="slide-note">{t.s6Note}</p>
+            </div>
+            <div class="slide-visual theme-cards">
+              <div class="theme-card">
+                <div>
+                  <div class="theme-name">{t.s6Th1Name}</div>
+                  <div class="theme-sub">{t.s6Th1Sub}</div>
+                </div>
+                <span class="swatch-strip">
+                  <span class="swatch-chip" style="background:#1c121a"></span>
+                  <span class="swatch-chip" style="background:#ffedf5"></span>
+                  <span class="swatch-chip" style="background:#ffadc9"></span>
+                  <span class="swatch-chip" style="background:#9b637e"></span>
+                </span>
+              </div>
+              <div class="theme-card">
+                <div>
+                  <div class="theme-name">{t.s6Th2Name}</div>
+                  <div class="theme-sub">{t.s6Th2Sub}</div>
+                </div>
+                <span class="swatch-strip">
+                  <span class="swatch-chip" style="background:#fffaef"></span>
+                  <span class="swatch-chip" style="background:#d5b47c"></span>
+                  <span class="swatch-chip" style="background:#ede2cf"></span>
+                  <span class="swatch-chip" style="background:#c38c94"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 7 (Last): Compatibility Matrix + Compact Footer -->
+        <section class="slide slide-last" id="slide-7" data-slide="7">
+          <div class="slide-inner stacked-layout">
+            <div class="slide-copy centered">
+              <h2>{t.s7Title}</h2>
+              <p class="slide-desc">{t.s7Desc}</p>
+            </div>
+            <div class="matrix-wrap">
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th>{t.colPlatform}</th>
+                    <th>{t.colMc}</th>
+                    <th>{t.colInstall}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Fabric / Quilt</td>
+                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
+                    <td class="mono">mods/</td>
+                  </tr>
+                  <tr>
+                    <td>Forge</td>
+                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
+                    <td class="mono">mods/</td>
+                  </tr>
+                  <tr>
+                    <td>NeoForge</td>
+                    <td class="mono">1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
+                    <td class="mono">mods/</td>
+                  </tr>
+                  <tr>
+                    <td>Bukkit / Spigot / Paper / Purpur / Folia</td>
+                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
+                    <td class="mono">plugins/</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <footer class="site-footer">
+            <div class="footer-inner">
+              <div class="footer-left">
+                <span>
+                  <a href="https://github.com/ZCT-Studio/erbium" target="_blank" rel="noreferrer">Erbium</a> ·{' '}
+                  <a href="https://github.com/ZCT-Studio" target="_blank" rel="noreferrer">ZCT Studio</a> ·{' '}
+                  <a href="https://github.com/ZCT-Studio/erbium/blob/main/LICENSE" target="_blank" rel="noreferrer">MPL-2.0</a>
+                </span>
+                <span>
+                  <a href="https://github.com/ZCT-Studio/erbium-web" target="_blank" rel="noreferrer">Erbium-Web</a> ·{' '}
+                  <a href="https://github.com/ZCT-Studio" target="_blank" rel="noreferrer">ZCT Studio</a> ·{' '}
+                  <a href="https://github.com/ZCT-Studio/erbium-web/blob/main/LICENSE" target="_blank" rel="noreferrer">All Rights Reserved</a>
+                </span>
+              </div>
+              <div class="footer-right">
+                <div class="footer-links">
+                  <span>
+                    {isEn ? 'Built on ' : '构建于 '}
+                    <time datetime={buildTimeIso} data-local-time={buildTimeIso} data-locale={isEn ? 'en' : 'zh-CN'}>
+                      {buildTimeText}
+                    </time>
+                  </span>
+                </div>
+                <div class="footer-powered">
+                  {t.poweredByPrefix}
+                  <a href="https://astro.build" target="_blank" rel="noreferrer">Astro</a>
+                  {t.poweredBySuffix}
+                </div>
+              </div>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('theme-toggle');
+      const labelEl = document.getElementById('theme-label');
+      const media = window.matchMedia('(prefers-color-scheme: light)');
+
+      type ThemeMode = 'auto' | 'dark' | 'light';
+
+      function writeSharedCookie(name: string, value: string) {
+        const host = window.location.hostname;
+        const isProd = host === 'er.zct-studio.cn' || host.endsWith('.er.zct-studio.cn');
+        const domain = isProd ? '; Domain=.er.zct-studio.cn; Secure' : '';
+        document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${domain}`;
+      }
+
+      function readSharedCookie(name: string): string | null {
+        const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          const lang = a.dataset.setLang;
+          if (lang) {
+            writeSharedCookie('erbium_lang', lang);
+            localStorage.setItem('erbium_lang', lang);
+          }
+        });
+      });
+
+      function getStoredMode(): ThemeMode {
+        const raw = readSharedCookie('erbium_theme') ?? localStorage.getItem('starlight-theme');
+        if (raw === 'dark' || raw === 'light') return raw;
+        return 'auto';
+      }
+
+      function applyTheme(mode: ThemeMode) {
+        const resolved = mode === 'auto' ? (media.matches ? 'light' : 'dark') : mode;
+        root.setAttribute('data-theme', resolved);
+        if (toggleBtn && labelEl) {
+          toggleBtn.setAttribute('data-mode', mode);
+          labelEl.textContent =
+            mode === 'dark'
+              ? toggleBtn.getAttribute('data-label-dark') || 'Erbium Dark'
+              : mode === 'light'
+                ? toggleBtn.getAttribute('data-label-light') || 'Er₂O₃ Light'
+                : toggleBtn.getAttribute('data-label-auto') || 'System';
+        }
+      }
+
+      toggleBtn?.addEventListener('click', () => {
+        const current = getStoredMode();
+        const next: ThemeMode = current === 'auto' ? 'dark' : current === 'dark' ? 'light' : 'auto';
+        writeSharedCookie('erbium_theme', next);
+        if (next === 'auto') {
+          localStorage.removeItem('starlight-theme');
+        } else {
+          localStorage.setItem('starlight-theme', next);
+        }
+        applyTheme(next);
+      });
+
+      media.addEventListener('change', () => {
+        if (getStoredMode() === 'auto') applyTheme('auto');
+      });
+
+      applyTheme(getStoredMode());
+
+      // Smooth GPU-accelerated full-page slide controller
+      const track = document.getElementById('slides-track');
+      const header = document.getElementById('site-header');
+      const slides = Array.from(document.querySelectorAll<HTMLElement>('.slide'));
+      const dots = Array.from(document.querySelectorAll<HTMLAnchorElement>('.slide-dot'));
+      const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-target]'));
+      const lastIndex = slides.length - 1;
+
+      let currentSlide = 0;
+      let locked = false;
+      let wheelAcc = 0;
+      let wheelResetTimer: number | undefined;
+      let touchStartY = 0;
+
+      function goToSlide(index: number) {
+        const target = Math.max(0, Math.min(lastIndex, index));
+        if (target === currentSlide && slides[target]?.classList.contains('is-visible')) return;
+        currentSlide = target;
+
+        if (track) {
+          track.style.transform = `translate3d(0, -${currentSlide * 100}dvh, 0)`;
+        }
+
+        slides.forEach((s, i) => s.classList.toggle('is-visible', i === currentSlide));
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+
+        const activeKey = currentSlide === 0 ? 'home' : currentSlide === lastIndex ? 'versions' : 'features';
+        navLinks.forEach((a) => a.classList.toggle('active', a.dataset.navTarget === activeKey));
+        header?.classList.toggle('scrolled', currentSlide > 0);
+      }
+
+      function stepSlide(delta: number) {
+        if (locked) return;
+        const next = Math.max(0, Math.min(lastIndex, currentSlide + delta));
+        if (next === currentSlide) return;
+        locked = true;
+        goToSlide(next);
+        window.setTimeout(() => {
+          locked = false;
+          wheelAcc = 0;
+        }, 620);
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-goto]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          const idx = Number(el.dataset.goto ?? '0');
+          goToSlide(idx);
+        });
+      });
+
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          if (locked) return;
+          wheelAcc += e.deltaY;
+          window.clearTimeout(wheelResetTimer);
+          wheelResetTimer = window.setTimeout(() => {
+            wheelAcc = 0;
+          }, 140);
+          if (Math.abs(wheelAcc) >= 36) {
+            stepSlide(wheelAcc > 0 ? 1 : -1);
+          }
+        },
+        { passive: false },
+      );
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          stepSlide(1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          stepSlide(-1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(lastIndex);
+        }
+      });
+
+      let touchStartX = 0;
+      let touchLastY = 0;
+      let touchActiveSlide: HTMLElement | null = null;
+      let touchStartedAtTop = true;
+      let touchStartedAtBottom = true;
+      let touchHandled = false;
+
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          touchStartY = e.touches[0].clientY;
+          touchLastY = touchStartY;
+          touchStartX = e.touches[0].clientX;
+          touchHandled = false;
+          touchActiveSlide = slides[currentSlide] ?? null;
+          if (touchActiveSlide) {
+            touchStartedAtTop = touchActiveSlide.scrollTop <= 2;
+            touchStartedAtBottom =
+              touchActiveSlide.scrollTop + touchActiveSlide.clientHeight >= touchActiveSlide.scrollHeight - 2;
+          } else {
+            touchStartedAtTop = true;
+            touchStartedAtBottom = true;
+          }
+        },
+        { passive: true },
+      );
+
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length !== 1) return;
+          const curY = e.touches[0].clientY;
+          const curX = e.touches[0].clientX;
+          touchLastY = curY;
+          const dy = touchStartY - curY; // > 0: swipe up (next slide), < 0: swipe down (prev slide)
+          const dx = touchStartX - curX;
+
+          if (Math.abs(dy) < Math.abs(dx)) return;
+
+          const slide = touchActiveSlide;
+          const canScrollVertically = slide ? slide.scrollHeight > slide.clientHeight + 2 : false;
+          const atTop = !slide || slide.scrollTop <= 2;
+          const atBottom = !slide || slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 2;
+
+          // Prevent mobile browser pull-to-refresh / overscroll when at slide edges
+          if (!canScrollVertically || (dy < 0 && atTop && touchStartedAtTop) || (dy > 0 && atBottom && touchStartedAtBottom)) {
+            if (e.cancelable) e.preventDefault();
+          }
+        },
+        { passive: false },
+      );
+
+      function finishTouchSwipe(endX: number, endY: number) {
+        if (touchHandled) return;
+        touchHandled = true;
+        const dy = touchStartY - endY;
+        const dx = touchStartX - endX;
+        if (Math.abs(dy) < 38 || Math.abs(dy) < Math.abs(dx)) return;
+
+        if (touchActiveSlide) {
+          const atTop = touchActiveSlide.scrollTop <= 2;
+          const atBottom =
+            touchActiveSlide.scrollTop + touchActiveSlide.clientHeight >= touchActiveSlide.scrollHeight - 2;
+          if (dy > 0 && (!atBottom || !touchStartedAtBottom)) return;
+          if (dy < 0 && (!atTop || !touchStartedAtTop)) return;
+        }
+
+        stepSlide(dy > 0 ? 1 : -1);
+      }
+
+      window.addEventListener(
+        'touchend',
+        (e) => {
+          if (e.changedTouches.length !== 1) return;
+          finishTouchSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        },
+        { passive: true },
+      );
+
+      window.addEventListener(
+        'touchcancel',
+        () => {
+          finishTouchSwipe(touchStartX, touchLastY);
+        },
+        { passive: true },
+      );
+
+      const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        goToSlide(Number(hashMatch[1]));
+      }
+
+      document.querySelectorAll<HTMLTimeElement>('time[data-local-time]').forEach((el) => {
+        const iso = el.dataset.localTime;
+        const locale = el.dataset.locale || 'zh-CN';
+        if (!iso) return;
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return;
+        el.textContent = new Intl.DateTimeFormat(locale, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(d);
+      });
+
+      const numFmt = new Intl.NumberFormat('en-US');
+      fetch('https://api.github.com/repos/ZCT-Studio/erbium')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (typeof data?.stargazers_count === 'number') {
+            const numEl = document.getElementById('hero-gh-stars');
+            const wrapEl = document.getElementById('hero-gh-stat');
+            if (numEl) numEl.textContent = numFmt.format(data.stargazers_count);
+            wrapEl?.classList.remove('is-hidden');
+          }
+        })
+        .catch(() => {});
+
+      fetch('https://api.cfwidget.com/minecraft/mc-mods/erbium-ukm')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (typeof data?.downloads?.total === 'number') {
+            const numEl = document.getElementById('hero-cf-downloads');
+            const wrapEl = document.getElementById('hero-cf-stat');
+            if (numEl) numEl.textContent = numFmt.format(data.downloads.total);
+            wrapEl?.classList.remove('is-hidden');
+          }
+        })
+        .catch(() => {});
+    </script>
+
+    <style>
+      /*
+       * SPDX-License-Identifier: MPL-2.0
+       * Copyright (c) 2026 ZCT Studio
+       * Erbium native color palette tokens derived from ZCT-Studio/erbium (MPL-2.0).
+       */
+      :root,
+      [data-theme='dark'] {
+        --bg: #160f15;
+        --bg-sidebar: #140d14;
+        --bg-toolbar: #1c121a;
+        --bg-surface: #221620;
+        --bg-surface-hover: #2d1d2b;
+        --bg-active: #54334a;
+
+        --ink: #ffedf5;
+        --muted: #d3a4ba;
+        --dim: #a67d93;
+        --accent: #ffadc9;
+        --accent-ink: #1a0d16;
+
+        --border: rgba(101, 68, 88, 0.56);
+        --border-strong: #9b637e;
+        --header-bg: rgba(22, 15, 21, 0.84);
+
+        --cap-bg: #3e2438;
+        --cap-border: #7d4e6b;
+        --cap-text: #ffedf5;
+
+        --conflict-exact: #ff636d;
+        --conflict-timing: #ffa152;
+        --conflict-partial: #f2e6b5;
+        --conflict-unknown: #a6b4c8;
+
+        --hero-glow-1: rgba(255, 173, 201, 0.14);
+        --hero-glow-2: rgba(155, 99, 126, 0.16);
+      }
+
+      [data-theme='light'] {
+        --bg: #f8edf3;
+        --bg-sidebar: #f3dce8;
+        --bg-toolbar: #f8edf3;
+        --bg-surface: #fbf3f7;
+        --bg-surface-hover: #f3dce8;
+        --bg-active: #eed3e2;
+
+        --ink: #492b3c;
+        --muted: #7f526c;
+        --dim: #9b718a;
+        --accent: #c83d7b;
+        --accent-ink: #fff8fc;
+
+        --border: rgba(207, 165, 190, 0.72);
+        --border-strong: #c83d7b;
+        --header-bg: rgba(248, 237, 243, 0.86);
+
+        --cap-bg: #fcf6fa;
+        --cap-border: #d999bc;
+        --cap-text: #492b3c;
+
+        --conflict-exact: #c62848;
+        --conflict-timing: #bd5c00;
+        --conflict-partial: #946b00;
+        --conflict-unknown: #5a6684;
+
+        --hero-glow-1: rgba(200, 61, 123, 0.1);
+        --hero-glow-2: rgba(229, 207, 244, 0.55);
+      }
+
+      :root {
+        --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        --text-body: 1rem;
+        --text-sm: 0.875rem;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid transparent;
+        transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), backdrop-filter 220ms var(--ease-out);
+      }
+
+      .site-header.scrolled {
+        background-color: var(--header-bg);
+        border-bottom-color: var(--border);
+        backdrop-filter: blur(14px);
+      }
+
+      .header-inner {
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand-wrap {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+      }
+
+      .commit-hash {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--dim);
+        opacity: 0.78;
+        transition: color 150ms ease, opacity 150ms ease;
+      }
+
+      .commit-hash:hover {
+        color: var(--accent);
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      .nav-links {
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .nav-links a {
+        padding: 6px 0;
+        position: relative;
+        transition: color 160ms var(--ease-out);
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--ink);
+      }
+
+      .nav-links a.active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 2px;
+        background-color: var(--accent);
+        border-radius: 2px;
+      }
+
+      .header-controls {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .icon-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background-color: var(--bg-surface);
+        color: var(--muted);
+        transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+      }
+
+      .icon-link:hover {
+        background-color: var(--bg-surface-hover);
+        border-color: var(--border-strong);
+        color: var(--ink);
+      }
+
+      .segmented {
+        display: inline-flex;
+        align-items: stretch;
+        height: 34px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px;
+      }
+
+      .segmented a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        border-radius: 4px;
+        font-size: var(--text-sm);
+        font-weight: 500;
+        line-height: 1;
+        color: var(--muted);
+        transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .segmented a.active {
+        background-color: var(--bg-active);
+        color: var(--ink);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: 128px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background-color: var(--bg-surface);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--ink);
+        white-space: nowrap;
+        transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      }
+
+      .theme-toggle:hover {
+        background-color: var(--bg-surface-hover);
+        border-color: var(--border-strong);
+      }
+
+      .theme-swatch {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background-color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .theme-toggle[data-mode='auto'] .theme-swatch {
+        background: linear-gradient(135deg, var(--accent) 50%, var(--dim) 50%);
+      }
+
+      .slide-dots {
+        position: fixed;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .slide-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background-color: var(--border-strong);
+        opacity: 0.45;
+        transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out), background-color 240ms var(--ease-out), height 240ms var(--ease-out);
+      }
+
+      .slide-dot.active {
+        height: 22px;
+        opacity: 1;
+        background-color: var(--accent);
+      }
+
+      .slides-viewport {
+        height: 100dvh;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      .slides-track {
+        width: 100%;
+        will-change: transform;
+        transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .slide {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 84px 56px 48px;
+        position: relative;
+        overflow: hidden;
+        touch-action: pan-y;
+        overscroll-behavior: none;
+      }
+
+      .slide-hero {
+        background:
+          radial-gradient(68% 52% at 50% 0%, var(--hero-glow-1), transparent 72%),
+          radial-gradient(45% 40% at 80% 24%, var(--hero-glow-2), transparent 75%);
+      }
+
+      .slide-inner {
+        width: 100%;
+        max-width: 1060px;
+        margin: 0 auto;
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 520ms var(--ease-out) 120ms, transform 520ms var(--ease-out) 120ms;
+      }
+
+      .slide.is-visible .slide-inner {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hero-copy {
+        max-width: 1120px;
+        text-align: center;
+      }
+
+      .hero-copy h1 {
+        margin: 0 0 20px;
+        font-size: clamp(2.4rem, 5vw, 4.35rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+
+      .hero-accent {
+        color: var(--accent);
+      }
+
+      .hero-desc {
+        max-width: 56ch;
+        margin: 0 auto 32px;
+        color: var(--muted);
+      }
+
+      .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        padding: 14px 28px;
+        border-radius: 10px;
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 700;
+        transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+      }
+
+      .hero-badges {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background-color: var(--bg-surface);
+        color: var(--ink);
+        font-size: 0.84rem;
+        font-weight: 600;
+        transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+      }
+
+      .hero-badge:hover {
+        border-color: var(--border-strong);
+        background-color: var(--bg-surface-hover);
+        transform: translateY(-1px);
+      }
+
+      .hb-icon {
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .hb-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding-left: 8px;
+        border-left: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hb-stat strong {
+        font-family: var(--font-mono);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .hb-stat.is-hidden {
+        display: none;
+      }
+
+      .hero-cta:hover {
+        transform: translateY(-1px);
+        opacity: 0.94;
+      }
+
+      .split-layout {
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+        gap: 56px;
+        align-items: center;
+      }
+
+      .stacked-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+
+      .slide-copy h2 {
+        margin: 0 0 14px;
+        font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .slide-desc {
+        margin: 0;
+        color: var(--muted);
+        max-width: 48ch;
+      }
+
+      .slide-copy.centered {
+        text-align: center;
+      }
+
+      .slide-copy.centered .slide-desc {
+        margin: 0 auto;
+        max-width: 58ch;
+      }
+
+      .slide-note {
+        margin: 18px 0 0;
+        font-size: var(--text-sm);
+        color: var(--dim);
+      }
+
+      /* Slide 1 */
+      .mock-search-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 10px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+      }
+
+      .mock-search-query {
+        color: var(--muted);
+      }
+
+      .mock-search-hint {
+        color: var(--accent);
+      }
+
+      .conflict-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .conflict-card {
+        padding: 16px 18px;
+        border-radius: 10px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--c);
+      }
+
+      .conflict-title {
+        font-weight: 700;
+        color: var(--c);
+        margin-bottom: 4px;
+      }
+
+      .conflict-card p {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--muted);
+      }
+
+      /* Slide 2 */
+      .panel-box {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px 22px;
+      }
+
+      .chord-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .chord-row:last-child {
+        border-bottom: none;
+      }
+
+      .chord-name {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .chord-keys {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--muted);
+      }
+
+      .chord-keys kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 5px;
+        background-color: var(--cap-bg);
+        border: 1px solid var(--cap-border);
+        color: var(--cap-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+      }
+
+      .gesture-tag {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      /* Slide 3 */
+      .profiles-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .profile-card {
+        padding: 18px 20px;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+      }
+
+      .profile-card.is-active {
+        border-color: var(--border-strong);
+        background-color: var(--bg-toolbar);
+      }
+
+      .profile-card-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+
+      .profile-card h3 {
+        margin: 0;
+        font-size: var(--text-body);
+        font-weight: 700;
+      }
+
+      .mono-path {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .profile-card p:last-child {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--muted);
+      }
+
+      /* Slide 4: Sub-Bindings */
+      .subkey-stage {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 22px;
+      }
+
+      .subkey-primary {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .subkey-primary-name {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .subkey-list {
+        margin-top: 12px;
+        margin-left: 12px;
+        padding-left: 16px;
+        border-left: 2px solid var(--border-strong);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .subkey-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+      }
+
+      .subkey-row-label {
+        font-size: var(--text-sm);
+        color: var(--muted);
+      }
+
+      .subkey-add-row {
+        padding: 9px 14px;
+        border-radius: 8px;
+        border: 1px dashed var(--border-strong);
+        font-size: var(--text-sm);
+        color: var(--accent);
+        text-align: center;
+      }
+
+      /* Slide 5: Wheel */
+      .wheel-stage {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .wheel-svg {
+        width: min(350px, 100%);
+        height: auto;
+        display: block;
+      }
+
+      /* Slide 6: Themes */
+      .theme-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .theme-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border);
+      }
+
+      .theme-name {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .theme-sub {
+        font-size: var(--text-sm);
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .swatch-strip {
+        display: inline-flex;
+        gap: 6px;
+      }
+
+      .swatch-chip {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      /* Slide 7: Compatibility + Compact Footer */
+      .slide-last {
+        justify-content: space-between;
+        padding-bottom: 0;
+      }
+
+      .slide-last > .slide-inner {
+        margin-block: auto;
+      }
+
+      .matrix-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .matrix-table th,
+      .matrix-table td {
+        text-align: left;
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .matrix-table th {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--muted);
+        background-color: var(--bg-sidebar);
+      }
+
+      .matrix-table td.mono {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        color: var(--accent);
+      }
+
+      .site-footer {
+        width: calc(100% + 112px);
+        margin-left: -56px;
+        border-top: 1px solid var(--border);
+        background-color: var(--bg-sidebar);
+        padding: 15px 56px;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        max-width: 1060px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 24px;
+      }
+
+      .footer-left,
+      .footer-right {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .footer-right {
+        align-items: flex-end;
+      }
+
+      .footer-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .footer-left a:hover,
+      .footer-links a:hover,
+      .footer-powered a {
+        color: var(--accent);
+      }
+
+      .footer-powered a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 960px) {
+        .slide {
+          padding: 76px 28px 32px 20px;
+          overflow-x: hidden;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-y;
+        }
+        .split-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 20px;
+        }
+        .split-layout > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .slide-copy h2 {
+          font-size: clamp(1.45rem, 5.5vw, 1.9rem);
+          margin-bottom: 8px;
+        }
+        .slide-desc {
+          font-size: 0.925rem;
+          line-height: 1.55;
+        }
+        .slide-dots {
+          right: 10px;
+          gap: 8px;
+        }
+        .slide-dot {
+          width: 6px;
+          height: 6px;
+        }
+        .slide-dot.active {
+          height: 18px;
+        }
+        .site-footer {
+          width: calc(100% + 48px);
+          margin-left: -20px;
+          padding: 12px 20px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .site-header {
+          height: 56px;
+        }
+        .header-inner {
+          padding: 0 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .brand {
+          gap: 0;
+        }
+        .brand span {
+          display: none;
+        }
+        .brand-icon {
+          width: 26px;
+          height: 26px;
+        }
+        .commit-hash,
+        .nav-links,
+        .theme-label {
+          display: none;
+        }
+        .header-controls {
+          gap: 6px;
+        }
+        .icon-link,
+        .theme-toggle {
+          width: 32px;
+          height: 32px;
+          padding: 0;
+        }
+        .segmented {
+          height: 32px;
+        }
+        .segmented a {
+          padding: 0 8px;
+          font-size: 0.8rem;
+        }
+        .hero-copy h1 {
+          font-size: clamp(2rem, 8.5vw, 2.75rem);
+        }
+        .hero-desc {
+          font-size: 0.925rem;
+          margin-bottom: 24px;
+        }
+        .hero-cta {
+          padding: 12px 22px;
+          font-size: 0.925rem;
+        }
+        .mock-search-bar {
+          padding: 9px 12px;
+          margin-bottom: 10px;
+        }
+        .conflict-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .conflict-card {
+          padding: 10px 12px;
+        }
+        .conflict-card p {
+          font-size: 0.78rem;
+          line-height: 1.4;
+        }
+        .panel-box,
+        .subkey-stage {
+          padding: 10px 14px;
+        }
+        .chord-row,
+        .subkey-primary,
+        .subkey-row {
+          grid-template-columns: 1fr auto;
+          gap: 6px 10px;
+          padding: 10px 0;
+        }
+        .subkey-row {
+          padding: 8px 10px;
+        }
+        .gesture-tag {
+          font-size: 0.75rem;
+        }
+        .profile-card,
+        .theme-card {
+          padding: 12px 14px;
+        }
+        .wheel-svg {
+          width: min(240px, 68vw);
+        }
+        .matrix-wrap {
+          overflow-x: hidden;
+        }
+        .matrix-table {
+          table-layout: fixed;
+          width: 100%;
+        }
+        .matrix-table th:nth-child(1),
+        .matrix-table td:nth-child(1) {
+          width: 28%;
+        }
+        .matrix-table th:nth-child(2),
+        .matrix-table td:nth-child(2) {
+          width: 52%;
+        }
+        .matrix-table th:nth-child(3),
+        .matrix-table td:nth-child(3) {
+          width: 20%;
+        }
+        .matrix-table th,
+        .matrix-table td {
+          padding: 7px 6px;
+          font-size: 0.74rem;
+          word-break: break-word;
+          overflow-wrap: anywhere;
+        }
+        .matrix-table td.mono {
+          font-size: 0.7rem;
+        }
+        .footer-inner {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .footer-right {
+          align-items: flex-start;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slides-track,
+        .slide-inner,
+        .slide-dot,
+        .hero-cta {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </body>
+</html>
