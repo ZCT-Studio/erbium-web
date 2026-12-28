@@ -231,7 +231,7 @@ const totalSlides = 8;
   <body>
     <header class="site-header" id="site-header">
       <div class="header-inner">
-        <div class="brand-wrap">
+        <div class="brand-wrap" translate="no">
           <a href={isEn ? homeEnHref : homeZhHref} class="brand">
             <img class="brand-icon" src={`${base}/proprietary/erbium-logo.png`} alt="Erbium" width="28" height="28" />
             <span>Erbium</span>
@@ -309,7 +309,7 @@ const totalSlides = 8;
             </svg>
           </a>
 
-          <div class="segmented" role="group" aria-label="Language">
+          <div class="segmented" translate="no" role="group" aria-label="Language">
             <a href={homeZhHref} class={!isEn ? 'active' : ''} data-set-lang="zh-cn">中</a>
             <a href={homeEnHref} class={isEn ? 'active' : ''} data-set-lang="en-us">EN</a>
           </div>
@@ -1166,17 +1166,27 @@ const totalSlides = 8;
       }
 
       .commit-hash {
-        font-family: var(--font-mono);
+        cursor: default;
+        font-family: var(--font-sans);
         font-size: 0.75rem;
-        color: var(--dim);
-        opacity: 0.78;
-        transition: color 150ms ease, opacity 150ms ease;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.015em;
+        line-height: 1.45;
+        padding: 0.1rem 0.4rem;
+        border-radius: 0.35rem;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--accent) 5%, transparent);
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 150ms ease, border-color 150ms ease;
       }
 
-      .commit-hash:hover {
+      .commit-hash:focus-visible {
         color: var(--accent);
-        opacity: 1;
-        text-decoration: underline;
+        border-color: var(--accent);
+        text-decoration: none;
       }
 
       .nav-links {
