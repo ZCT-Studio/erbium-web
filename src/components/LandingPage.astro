@@ -208,7 +208,7 @@ const totalSlides = 8;
     <meta name="twitter:title" content={t.title} />
     <meta name="twitter:description" content={t.description} />
     <meta name="twitter:image" content={isEn ? 'https://er.zct-studio.cn/og/en-us.png' : 'https://er.zct-studio.cn/og/zh-cn.png'} />
-    <link rel="icon" type="image/png" href={`${base}/proprietary/erbium-logo.png`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -233,7 +233,7 @@ const totalSlides = 8;
       <div class="header-inner">
         <div class="brand-wrap" translate="no">
           <a href={isEn ? homeEnHref : homeZhHref} class="brand">
-            <img class="brand-icon" src={`${base}/proprietary/erbium-logo.png`} alt="Erbium" width="28" height="28" />
+            <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
             <span>Erbium</span>
           </a>
           <a
@@ -684,7 +684,7 @@ const totalSlides = 8;
                 <span>
                   <a href="https://github.com/ZCT-Studio/erbium" target="_blank" rel="noreferrer">Erbium</a> ·{' '}
                   <a href="https://github.com/ZCT-Studio" target="_blank" rel="noreferrer">ZCT Studio</a> ·{' '}
-                  <a href="https://github.com/ZCT-Studio/erbium/blob/main/LICENSE" target="_blank" rel="noreferrer">MPL-2.0</a>
+                  <a href="https://github.com/ZCT-Studio/erbium/blob/main/LICENSE.md" target="_blank" rel="noreferrer">MPL-2.0</a>
                 </span>
                 <span>
                   <a href="https://github.com/ZCT-Studio/erbium-web" target="_blank" rel="noreferrer">Erbium-Web</a> ·{' '}
@@ -1159,8 +1159,8 @@ const totalSlides = 8;
       }
 
       .brand-icon {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         object-fit: contain;
         display: block;
       }

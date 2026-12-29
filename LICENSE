@@ -7,8 +7,9 @@ distribute, sublicense, republish, mirror, or use any part of this website's
 source code, layout, copy, or assets for commercial or non-commercial purposes.
 
 Exceptions:
-- Color palette tokens derived from Erbium (https://github.com/ZCT-Studio/erbium)
+- Color palette tokens derived from Erbium
+  (https://github.com/ZCT-Studio/erbium)
   remain governed by Mozilla Public License 2.0 (MPL-2.0).
-- Files under `public/proprietary/` are governed by `public/LICENSE`.
+- Files under `public/proprietary/` are governed by `public/LICENSE.md`.
 - Viewing this repository on GitHub and contributing pull requests directly to
   `ZCT-Studio/erbium-web` are permitted.
