@@ -1,42 +1,80 @@
 ---
 interface Props {
   lang: 'zh' | 'en';
+  variant?: 'rift' | 'hole';
+  initialMood?: 'default' | 'thinking';
 }
 
-const { lang } = Astro.props;
+const { lang, variant = 'rift', initialMood = 'default' } = Astro.props;
 const isEn = lang === 'en';
+const isHole = variant === 'hole';
 
 const cfg = {
-  lines: isEn
-    ? [
-        "I'm NOT a key!!",
-        "Hey! My ahoge isn't the Enter key!",
-        "Stop clicking me, I'm not a keycap!",
-        "Careful, you're causing a key conflict!",
-        "Go bind an actual key, not me!",
-        "Eep! I was just peeking…",
-      ]
-    : [
-        '我不是按键啊！！！',
-        '别、别戳我呆毛！它不是回车键！',
-        '都说了不是键帽啦——',
-        '再点要报冲突了哦！',
-        '喂！你绑定的按键在那边啦！',
-        '呜……我只是路过偷看一下……',
-      ],
-  flee: isEn ? "Hmph! I'm outta here!" : '呜哇不跟你们玩了！',
-  sneeze: isEn ? 'Achoo! Chilly…' : '啊啾！晚上有点凉…',
+  lines: isHole
+    ? isEn
+      ? [
+          "I didn't hide the page, I swear!",
+          'This key seems truly unbound…',
+          'Did a mod eat this route?',
+          'Try clicking Back Home below!',
+          'Eep! My ahoge is just a question mark today!',
+        ]
+      : [
+          '真不是我把页面藏起来的！',
+          '这个链接好像真的「未绑定」…',
+          '是不是被哪个模组吃掉了？',
+          '试试点下面按钮回家吧～',
+          '呜……呆毛都找不到路啦！',
+        ]
+    : isEn
+      ? [
+          "I'm NOT a key!!",
+          "Hey! My ahoge isn't the Enter key!",
+          "Stop clicking me, I'm not a keycap!",
+          "Careful, you're causing a key conflict!",
+          'Go bind an actual key, not me!',
+          'Eep! I was just peeking…',
+        ]
+      : [
+          '我不是按键啊！！！',
+          '别、别戳我呆毛！它不是回车键！',
+          '都说了不是键帽啦——',
+          '再点要报冲突了哦！',
+          '喂！你绑定的按键在那边啦！',
+          '呜……我只是路过偷看一下……',
+        ],
+  flee: isHole
+    ? isEn
+      ? 'Okay, hiding under the blanket!'
+      : '那我先钻进被窝里躲起来啦！'
+    : isEn
+      ? "Hmph! I'm outta here!"
+      : '呜哇不跟你们玩了！',
+  sneeze: isHole
+    ? isEn
+      ? 'Achoo! Pull the blanket up…'
+      : '啊啾！被子再拉高一点…'
+    : isEn
+      ? 'Achoo! Chilly…'
+      : '啊啾！晚上有点凉…',
   wake: isEn ? "Eep! I wasn't sleeping!" : '呜哇！我、我没睡着！',
-  scratch: isEn ? 'Hmm… which key was it?' : '唔…刚才想绑定哪个键来着…',
+  scratch: isHole
+    ? isEn
+      ? 'Where did that page go…'
+      : '奇怪，页面跑哪儿去了呢…'
+    : isEn
+      ? 'Hmm… which key was it?'
+      : '唔…刚才想绑定哪个键来着…',
+  initialMood,
 };
-const ariaLabel = isEn ? 'Erin peeking from a rift' : '从缝里探头的洱铃 Erin';
+const ariaLabel = isEn ? 'Erin peeking' : '探头的洱铃 Erin';
 const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
 ---
 
 <span
-  class="erin-peek"
+  class:list={['erin-peek', { 'is-hole': isHole }]}
   data-erin-peek
-  data-erin-mood="default"
+  data-erin-mood={initialMood}
   data-erin-state="hidden"
   data-cfg={JSON.stringify(cfg)}
 >
@@ -62,6 +100,20 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
       sneeze: string;
       wake: string;
       scratch: string;
+      initialMood?: string;
+    };
+    const baseMood = cfg.initialMood || 'default';
+    // In 404 hole/bed mode, hoist bubble outside the z-indexed ring container so it never gets occluded
+    if (root.classList.contains('is-hole') && root.parentElement) {
+      bubble.classList.add('is-hole-bubble');
+      root.parentElement.appendChild(bubble);
+    }
+    const getCfg = () => {
+      try {
+        return JSON.parse(root.dataset.cfg || '{}') as typeof cfg;
+      } catch {
+        return cfg;
+      }
     };
 
     let lastMood = '';
@@ -84,11 +136,13 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
     function showBubble(text: string, durationMs = 2500) {
       bubble!.textContent = text;
       root.classList.add('has-bubble');
+      bubble!.classList.add('is-visible');
       window.clearTimeout(resetTimer);
       resetTimer = window.setTimeout(() => {
         if (gone || sleeping) return;
         root.classList.remove('has-bubble');
-        root.dataset.erinMood = 'default';
+        bubble!.classList.remove('is-visible');
+        root.dataset.erinMood = baseMood;
         root.classList.remove('is-scratch', 'is-sneeze');
         busy = false;
       }, durationMs);
@@ -131,6 +185,7 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
       sleeping = true;
       busy = false;
       root.classList.remove('is-scratch', 'is-sneeze', 'is-blink', 'has-bubble');
+      bubble!.classList.remove('is-visible');
       root.dataset.erinMood = 'sleep';
     }
 
@@ -155,12 +210,12 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
           busy = true;
           root.dataset.erinMood = 'sneeze';
           root.classList.add('is-sneeze');
-          showBubble(cfg.sneeze, 2200);
+          showBubble(getCfg().sneeze, 2200);
         } else if (r < sneezeChance + scratchChance) {
           busy = true;
           root.dataset.erinMood = 'thinking';
           root.classList.add('is-scratch');
-          showBubble(cfg.scratch, 2400);
+          showBubble(getCfg().scratch, 2400);
         }
         scheduleIdleAction();
       }, 9500 + Math.random() * 8000);
@@ -191,7 +246,7 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
         sleeping = false;
         clickStreak = 1;
         root.dataset.erinMood = 'surprised';
-        showBubble(cfg.wake, 2400);
+        showBubble(getCfg().wake, 2400);
         streakTimer = window.setTimeout(() => { if (!gone) clickStreak = 0; }, 3500);
         return;
       }
@@ -203,12 +258,14 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
         window.clearTimeout(blinkTimer);
         window.clearTimeout(sleepTimer);
         root.dataset.erinMood = 'sad';
-        bubble.textContent = cfg.flee;
+        bubble.textContent = getCfg().flee;
         root.classList.add('has-bubble');
+        bubble.classList.add('is-visible');
         btn.disabled = true;
 
         window.setTimeout(() => {
           root.classList.remove('has-bubble');
+          bubble.classList.remove('is-visible');
           root.dataset.erinState = 'flee';
         }, 680);
         window.setTimeout(() => {
@@ -217,8 +274,8 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
         return;
       }
 
-      const nextMood = pick(ALT_MOODS, lastMood as (typeof ALT_MOODS)[number]);
-      const nextLine = pick(cfg.lines, lastLine);
+      const nextMood = pick(ALT_MOODS, (lastMood || baseMood) as (typeof ALT_MOODS)[number]);
+      const nextLine = pick(getCfg().lines, lastLine);
       lastMood = nextMood;
       lastLine = nextLine;
       root.dataset.erinMood = nextMood;
@@ -436,6 +493,74 @@ const titleLabel = isEn ? "Don't click!" : '别乱点哦！';
     transform: translateY(-50%) rotate(45deg);
   }
   .erin-peek.has-bubble .erin-bubble { opacity: 1; transform: translate(0, 0) scale(1); }
+
+  /* Hole variant (cozy bed inside the 404 '0' ring!) */
+  .erin-peek.is-hole {
+    position: absolute;
+    left: 50%;
+    bottom: 29.5%;
+    transform: translateX(-50%);
+    width: 82%;
+    height: auto;
+    aspect-ratio: 256 / 172;
+    z-index: 3;
+  }
+
+  .erin-peek.is-hole .erin-btn {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 85%;
+  }
+
+  .erin-peek.is-hole .erin-rift-layer,
+  .erin-peek.is-hole .erin-paws {
+    display: none;
+  }
+
+  .erin-peek.is-hole[data-erin-state='open'] .erin-body-slide {
+    transform: translateY(0);
+    animation: erin-idle-bob 3.4s ease-in-out 0.7s infinite;
+  }
+
+  .erin-peek.is-hole[data-erin-state='open'][data-erin-mood='sleep'] .erin-body-slide {
+    animation: erin-bed-sleep 4.4s ease-in-out infinite;
+  }
+
+  .erin-peek.is-hole[data-erin-state='flee'] .erin-body-slide {
+    animation: none;
+    transform: translateY(130px);
+    transition: transform 0.34s cubic-bezier(0.55, 0, 1, 0.45) 0.04s;
+  }
+
+  :global(.erin-bubble.is-hole-bubble) {
+    position: absolute;
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 14px);
+    z-index: 20;
+    transform: translate(-50%, 6px) scale(0.9);
+    transform-origin: bottom center;
+  }
+
+  :global(.erin-bubble.is-hole-bubble::before) {
+    left: 50%;
+    top: auto;
+    bottom: -5px;
+    border-left: none;
+    border-bottom: 1.5px solid var(--accent);
+    border-right: 1.5px solid var(--accent);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  :global(.erin-bubble.is-hole-bubble.is-visible) {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  @keyframes erin-bed-sleep {
+    0%, 100% { transform: translateY(10px); }
+    50% { transform: translateY(16px); }
+  }
 
   @media (max-width: 768px) {
     .erin-peek { width: 76px; height: 51px; bottom: 94%; }
