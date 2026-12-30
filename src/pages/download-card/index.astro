@@ -1,0 +1,30 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const fallbackUrl = `${base}/zh-cn/download-card/`;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`2;url=${fallbackUrl}`} />
+    <title>下载卡片 · Download Card · Erbium</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
+    <script is:inline define:vars={{ base }}>
+      (() => {
+        const m = document.cookie.match(/(?:^|; )erbium_lang=([^;]+)/);
+        const saved = m ? decodeURIComponent(m[1]) : localStorage.getItem('erbium_lang');
+        if (saved === 'zh-cn' || saved === 'en-us') {
+          window.location.replace(`${base}/${saved}/download-card/`);
+          return;
+        }
+        const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        const primary = String(langs[0] || '').toLowerCase();
+        const isZh = primary === 'zh' || primary.startsWith('zh-');
+        window.location.replace(`${base}/${isZh ? 'zh-cn' : 'en-us'}/download-card/`);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

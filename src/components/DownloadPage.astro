@@ -4,9 +4,10 @@ import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/
 
 interface Props {
   lang: 'zh' | 'en';
+  card?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, card = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const isEn = lang === 'en';
 const commitHash = getCommitHash();
@@ -16,8 +17,8 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, isEn ? 'en' : 'zh-CN
 const homeHref = isEn ? `${base}/en-us/` : `${base}/zh-cn/`;
 const wikiHref = isEn ? 'https://wiki.er.zct-studio.cn/en-us/' : 'https://wiki.er.zct-studio.cn/zh-cn/';
 const studioHref = isEn ? 'https://studio.er.zct-studio.cn/en-us/' : 'https://studio.er.zct-studio.cn/zh-cn/';
-const dlZhHref = `${base}/zh-cn/download/`;
-const dlEnHref = `${base}/en-us/download/`;
+const dlZhHref = card ? `${base}/zh-cn/download-card/` : `${base}/zh-cn/download/`;
+const dlEnHref = card ? `${base}/en-us/download-card/` : `${base}/en-us/download/`;
 
 const t = isEn
   ? {
@@ -78,41 +79,63 @@ const t = isEn
       })();
     </script>
   </head>
-  <body>
+  <body class:list={[{ 'is-card': card }]}>
     <header class="site-header">
       <div class="header-inner">
         <div class="brand-wrap">
-          <a href={homeHref} class="brand">
-            <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
-            <span class="brand-name">Erbium</span>
-          </a>
+          {card ? (
+            <span class="brand is-static">
+              <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="24" height="24" />
+              <span class="brand-name">Erbium</span>
+            </span>
+          ) : (
+            <a href={homeHref} class="brand">
+              <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
+              <span class="brand-name">Erbium</span>
+            </a>
+          )}
           <span class="brand-tag">Download</span>
-          <a
-            href={`https://github.com/ZCT-Studio/erbium-web/commit/${commitHash}`}
-            target="_blank"
-            rel="noreferrer"
-            class="commit-pill"
-          >
-            #{commitHash}
-          </a>
+          {!card && (
+            <a
+              href={`https://github.com/ZCT-Studio/erbium-web/commit/${commitHash}`}
+              target="_blank"
+              rel="noreferrer"
+              class="commit-pill"
+            >
+              #{commitHash}
+            </a>
+          )}
         </div>
 
         <div class="header-actions">
-          <a href={homeHref} class="nav-link">{t.backHome}</a>
-          <a href={wikiHref} class="icon-btn" title={t.navWiki} aria-label={t.navWiki}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-            </svg>
-          </a>
-          <a href={studioHref} class="icon-btn" title={t.navStudio} aria-label={t.navStudio}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-            </svg>
-          </a>
+          {!card && (
+            <>
+              <a href={homeHref} class="nav-link">{t.backHome}</a>
+              <a href={wikiHref} class="icon-btn" title={t.navWiki} aria-label={t.navWiki}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <line x1="10" y1="9" x2="8" y2="9"></line>
+                </svg>
+              </a>
+              <a href={studioHref} class="icon-btn" title={t.navStudio} aria-label={t.navStudio}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                </svg>
+              </a>
+              <a href="https://github.com/ZCT-Studio/erbium" target="_blank" rel="noreferrer" class="icon-btn" title="GitHub" aria-label="GitHub">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 0.5C5.37 0.5 0 5.87 0 12.5C0 17.8 3.44 22.3 8.21 23.89C8.81 24 9.03 23.63 9.03 23.31C9.03 23.02 9.02 22.07 9.01 21.05C5.67 21.78 4.97 19.63 4.97 19.63C4.42 18.25 3.63 17.88 3.63 17.88C2.55 17.14 3.71 17.15 3.71 17.15C4.91 17.24 5.55 18.39 5.55 18.39C6.62 20.22 8.35 19.69 9.06 19.38C9.17 18.61 9.48 18.08 9.82 17.78C7.16 17.48 4.36 16.45 4.36 11.86C4.36 10.55 4.83 9.48 5.59 8.64C5.47 8.34 5.06 7.12 5.71 5.47C5.71 5.47 6.72 5.15 9.01 6.7C9.97 6.43 10.99 6.3 12.01 6.3C13.03 6.3 14.05 6.43 15.01 6.7C17.3 5.15 18.31 5.47 18.31 5.47C18.96 7.12 18.55 8.34 18.43 8.64C19.19 9.48 19.66 10.55 19.66 11.86C19.66 16.46 16.86 17.48 14.19 17.77C14.62 18.14 15 18.87 15 19.99C15 21.6 14.99 22.9 14.99 23.31C14.99 23.63 15.21 24.01 15.82 23.89C20.58 22.3 24.01 17.8 24.01 12.5C24.01 5.87 18.64 0.5 12 0.5Z"></path>
+                </svg>
+              </a>
+            </>
+          )}
           <div class="segmented">
             <a href={dlZhHref} class:list={[{ active: !isEn }]} data-set-lang="zh-cn">中</a>
             <a href={dlEnHref} class:list={[{ active: isEn }]} data-set-lang="en-us">EN</a>
@@ -135,15 +158,18 @@ const t = isEn
 
     <main class="dl-page-main">
       <section class="dl-page-shell">
-        <div class="dl-page-head">
-          <h1>{t.heading}</h1>
-          <p>{t.subtitle}</p>
-        </div>
-        <DownloadCenter lang={lang} embedded={false} />
+        {!card && (
+          <div class="dl-page-head">
+            <h1>{t.heading}</h1>
+            <p>{t.subtitle}</p>
+          </div>
+        )}
+        <DownloadCenter lang={lang} embedded={card} />
       </section>
     </main>
 
-    <footer class="site-footer">
+    {!card && (
+      <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-left">
           <span>
@@ -171,7 +197,8 @@ const t = isEn
           </span>
         </div>
       </div>
-    </footer>
+      </footer>
+    )}
 
     <script>
       const root = document.documentElement;
@@ -473,6 +500,59 @@ const t = isEn
       }
       .footer-right { align-items: flex-end; }
       .footer-left a:hover, .footer-right a { color: var(--accent); }
+
+      .brand.is-static {
+        cursor: default;
+        user-select: none;
+      }
+
+      body.is-card .site-header {
+        height: 48px;
+      }
+
+      body.is-card .header-inner {
+        max-width: none;
+        padding: 0 14px;
+        gap: 10px;
+      }
+
+      body.is-card .brand-icon {
+        width: 22px;
+        height: 22px;
+      }
+
+      body.is-card .brand {
+        font-size: 1.02rem;
+        gap: 7px;
+      }
+
+      body.is-card .brand-tag {
+        font-size: 0.9rem;
+      }
+
+      body.is-card .segmented,
+      body.is-card .theme-btn {
+        height: 30px;
+      }
+
+      body.is-card .segmented a {
+        padding: 0 8px;
+        font-size: 0.78rem;
+      }
+
+      body.is-card .theme-btn {
+        padding: 0 9px;
+        font-size: 0.78rem;
+      }
+
+      body.is-card .dl-page-main {
+        padding: 12px 14px 14px;
+      }
+
+      body.is-card .dl-page-shell {
+        max-width: none;
+        gap: 10px;
+      }
 
       @media (max-width: 640px) {
         .header-inner { padding: 0 14px; }
