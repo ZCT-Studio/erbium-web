@@ -1,6 +1,7 @@
 ---
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
 import { getErbiumStats } from '../lib/stats';
+import DownloadCenter from './DownloadCenter.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -29,7 +30,7 @@ const t = isEn
         'A modern keybinding manager and developer API for Minecraft Java Edition with visual keybinder, conflict alerts, unlimited chords, sub-bindings, radial wheels, profiles, and themes.',
       navHome: 'Home',
       navFeatures: 'Features',
-      navVersions: 'Versions',
+      navVersions: 'Download',
       navWiki: 'Wiki Docs',
       navStudio: 'Icon Pack Studio',
       heroPrefix: 'Reclaim every key in ',
@@ -91,12 +92,9 @@ const t = isEn
       s6Th2Sub: 'A little thank-you for 520 downloads · Available out of the box',
       s6Note: 'Six achievement rarities (Common to Collector), stored at user level across instances.',
 
-      s7Title: 'Compatibility & Platforms',
+      s7Title: 'Download Center',
       s7Desc:
-        'Unified builds across Minecraft 1.20–26.4.1 with native support for external keybinding libraries such as EMI, REI, MaLiLib, libIPN, and Kuma.',
-      colPlatform: 'Platform',
-      colMc: 'Minecraft versions',
-      colInstall: 'Install path',
+        'Pick your Minecraft version, loader, and Erbium release — view changelogs and download via the fastest mirror.',
 
       themeAuto: 'System',
       themeDark: 'Erbium Dark',
@@ -110,7 +108,7 @@ const t = isEn
         '面向玩家、整合包与服务器的 Minecraft 现代键位管理器，提供可视化键位与冲突提醒、无限组合键、子按键、轮盘、档案管理、成就主题及跨平台 API。',
       navHome: '首页',
       navFeatures: '核心特性',
-      navVersions: '版本支持',
+      navVersions: '下载',
       navWiki: 'Wiki 文档',
       navStudio: '图标包工坊',
       heroPrefix: '掌控 ',
@@ -172,12 +170,9 @@ const t = isEn
       s6Th2Sub: '献给 520 次下载的小小谢礼 · 默认拥有',
       s6Note: '成就分为普通 / 优秀 / 稀有 / 史诗 / 传说 / 典藏六级，保存在用户级目录跨实例共享。',
 
-      s7Title: '版本支持与兼容性',
+      s7Title: '下载中心',
       s7Desc:
-        '统一构建覆盖 Minecraft 1.20 至 26.4.1，并深度兼容 EMI、REI、MaLiLib、libIPN、Kuma 等外部按键库。',
-      colPlatform: '运行环境',
-      colMc: 'Minecraft 版本',
-      colInstall: '安装位置',
+        '依次选择 Minecraft 版本、加载器与 Erbium 版本，支持查看更新日志与多代理节点测速下载。',
 
       themeAuto: '跟随系统',
       themeDark: 'Erbium 深色',
@@ -636,46 +631,14 @@ const totalSlides = 8;
           </div>
         </section>
 
-        <!-- Slide 7 (Last): Compatibility Matrix + Compact Footer -->
+        <!-- Slide 7 (Last): Embedded Download Center + Compact Footer -->
         <section class="slide slide-last" id="slide-7" data-slide="7">
-          <div class="slide-inner stacked-layout">
+          <div class="slide-inner stacked-layout dl-slide-inner">
             <div class="slide-copy centered">
               <h2>{t.s7Title}</h2>
               <p class="slide-desc">{t.s7Desc}</p>
             </div>
-            <div class="matrix-wrap">
-              <table class="matrix-table">
-                <thead>
-                  <tr>
-                    <th>{t.colPlatform}</th>
-                    <th>{t.colMc}</th>
-                    <th>{t.colInstall}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Fabric / Quilt</td>
-                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
-                    <td class="mono">mods/</td>
-                  </tr>
-                  <tr>
-                    <td>Forge</td>
-                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
-                    <td class="mono">mods/</td>
-                  </tr>
-                  <tr>
-                    <td>NeoForge</td>
-                    <td class="mono">1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
-                    <td class="mono">mods/</td>
-                  </tr>
-                  <tr>
-                    <td>Bukkit / Spigot / Paper / Purpur / Folia</td>
-                    <td class="mono">1.20–1.20.1 · 1.21–1.21.1 · 1.21.9–1.21.11 · 26.1–26.4.1</td>
-                    <td class="mono">plugins/</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <DownloadCenter lang={lang} embedded={true} />
           </div>
 
           <footer class="site-footer">
@@ -835,6 +798,17 @@ const totalSlides = 8;
       window.addEventListener(
         'wheel',
         (e) => {
+          const target = e.target as HTMLElement | null;
+          // Never flip slides when wheeling inside the embedded release list, custom dropdown menu, or open changelog modal
+          if (target?.closest('.dl-modal-backdrop')) {
+            if (!target.closest('.dl-scroll-area')) {
+              e.preventDefault();
+            }
+            return;
+          }
+          if (target?.closest('.dl-scroll-area, .dl-dd-menu')) {
+            return;
+          }
           e.preventDefault();
           if (locked) return;
           wheelAcc += e.deltaY;
@@ -850,6 +824,9 @@ const totalSlides = 8;
       );
 
       window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.dl-modal-backdrop:not([hidden])')) return;
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
         if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
           stepSlide(1);
@@ -868,6 +845,7 @@ const totalSlides = 8;
       let touchStartX = 0;
       let touchLastY = 0;
       let touchActiveSlide: HTMLElement | null = null;
+      let touchInDlLockZone = false;
       let touchStartedAtTop = true;
       let touchStartedAtBottom = true;
       let touchHandled = false;
@@ -881,6 +859,8 @@ const totalSlides = 8;
           touchStartX = e.touches[0].clientX;
           touchHandled = false;
           touchActiveSlide = slides[currentSlide] ?? null;
+          const target = e.target as HTMLElement | null;
+          touchInDlLockZone = Boolean(target?.closest('.dl-scroll-area, .dl-dd-menu, .dl-modal-backdrop'));
           if (touchActiveSlide) {
             touchStartedAtTop = touchActiveSlide.scrollTop <= 2;
             touchStartedAtBottom =
@@ -897,6 +877,7 @@ const totalSlides = 8;
         'touchmove',
         (e) => {
           if (e.touches.length !== 1) return;
+          if (touchInDlLockZone) return;
           const curY = e.touches[0].clientY;
           const curX = e.touches[0].clientX;
           touchLastY = curY;
@@ -921,6 +902,7 @@ const totalSlides = 8;
       function finishTouchSwipe(endX: number, endY: number) {
         if (touchHandled) return;
         touchHandled = true;
+        if (touchInDlLockZone) return;
         const dy = touchStartY - endY;
         const dx = touchStartX - endX;
         if (Math.abs(dy) < 38 || Math.abs(dy) < Math.abs(dx)) return;
@@ -1845,35 +1827,10 @@ const totalSlides = 8;
         margin-block: auto;
       }
 
-      .matrix-wrap {
+      .dl-slide-inner {
+        max-width: 1080px;
         width: 100%;
-        overflow-x: auto;
-      }
-
-      .matrix-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .matrix-table th,
-      .matrix-table td {
-        text-align: left;
-        padding: 13px 16px;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .matrix-table th {
-        font-size: var(--text-sm);
-        font-weight: 600;
-        color: var(--muted);
-        background-color: var(--bg-sidebar);
-      }
-
-      .matrix-table td.mono {
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        color: var(--accent);
+        gap: 14px;
       }
 
       .site-footer {
@@ -2056,35 +2013,6 @@ const totalSlides = 8;
         }
         .wheel-svg {
           width: min(240px, 68vw);
-        }
-        .matrix-wrap {
-          overflow-x: hidden;
-        }
-        .matrix-table {
-          table-layout: fixed;
-          width: 100%;
-        }
-        .matrix-table th:nth-child(1),
-        .matrix-table td:nth-child(1) {
-          width: 28%;
-        }
-        .matrix-table th:nth-child(2),
-        .matrix-table td:nth-child(2) {
-          width: 52%;
-        }
-        .matrix-table th:nth-child(3),
-        .matrix-table td:nth-child(3) {
-          width: 20%;
-        }
-        .matrix-table th,
-        .matrix-table td {
-          padding: 7px 6px;
-          font-size: 0.74rem;
-          word-break: break-word;
-          overflow-wrap: anywhere;
-        }
-        .matrix-table td.mono {
-          font-size: 0.7rem;
         }
         .footer-inner {
           flex-direction: column;

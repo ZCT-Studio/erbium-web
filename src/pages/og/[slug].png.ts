@@ -57,10 +57,10 @@ function wrapText(text: string, maxUnits: number, maxLines: number): string[] {
 let cachedLogoDataUri: string | null = null;
 function getLogoDataUri(): string {
   if (cachedLogoDataUri !== null) return cachedLogoDataUri;
-  const logoPath = path.resolve('./public/proprietary/erbium-logo.png');
+  const logoPath = path.resolve('./public/proprietary/erbium_embed.svg');
   if (fs.existsSync(logoPath)) {
     const b64 = fs.readFileSync(logoPath).toString('base64');
-    cachedLogoDataUri = `data:image/png;base64,${b64}`;
+    cachedLogoDataUri = `data:image/svg+xml;base64,${b64}`;
   } else {
     cachedLogoDataUri = '';
   }
