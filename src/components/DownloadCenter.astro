@@ -1,0 +1,2478 @@
+---
+interface Props {
+  lang: 'zh' | 'en';
+  embedded?: boolean;
+}
+
+const { lang, embedded = false } = Astro.props;
+const isEn = lang === 'en';
+
+const labels = isEn
+  ? {
+      mcLabel: 'Minecraft Version',
+      mcPlaceholder: 'Select Minecraft version',
+      loaderLabel: 'Loader',
+      loaderPlaceholder: 'Select loader',
+      loaderPickMcFirst: 'Select Minecraft version first',
+      releaseTitle: 'Erbium Version',
+      releasePickGuide: 'Select a Minecraft version and loader above to browse matching tags.',
+      resultIdle: 'Select an Erbium tag above to view changelog or download.',
+      resultReadyHint: 'Click Changelog or Download to fetch asset info & hash for this tag.',
+      loaderUnsupportedTip: '{loader} is not supported on Minecraft {ver}',
+      neo120Note: 'NeoForge 1.20.1 is not officially supported; you may try Forge 1.20.',
+      badgeLatestStable: 'Latest Stable',
+      badgeLatestPre: 'Latest Pre-release',
+      badgeStable: 'Stable',
+      badgePre: 'Pre-release',
+      filterAll: 'All',
+      filterStable: 'Stable',
+      filterPre: 'Pre-release',
+      proxyLabel: 'Mirror',
+      proxyAuto: 'Auto (Lowest Latency)',
+      proxyDirect: 'GitHub Direct',
+      probeBtn: 'Test Speed',
+      probing: 'Testing…',
+      refreshBtn: 'Refresh',
+      refreshing: 'Updating…',
+      loadingTags: 'Loading release tags…',
+      loadingTagDetail: 'Fetching tag assets & changelog…',
+      updatingBg: 'Refreshing tags in background…',
+      cacheFresh: 'Tags cached · {time}',
+      cacheStaleWarn: 'Refresh failed · showing cached tags ({time})',
+      allFailedTitle: 'Unable to load release tags',
+      allFailedDesc: 'All API mirrors failed and no local cache is available.',
+      officialBtn: 'Open GitHub Releases ↗',
+      retryBtn: 'Retry',
+      emptyFilter: 'No tags match the current filter.',
+      changelogBtn: 'Changelog',
+      changelogTitle: 'Release Notes · {tag}',
+      changelogEmpty: 'No changelog notes provided for this release.',
+      downloadBtn: 'Download',
+      downloadingBtn: 'Fetching…',
+      manualDownload: 'Download again ↗',
+      noBuildForMc: 'This release ({tag}) does not include a build for Minecraft {ver}.',
+      detailFailed: 'Failed to load release info for {tag}.',
+      viewNotes: 'Release page ↗',
+      apiSource: 'Source: {host}',
+      msUnit: '{ms}ms',
+      timeoutLabel: 'Timeout',
+      newerKept: 'Kept newer cached tags (mirror returned older list)',
+      loaderBukkitTitle: 'Bukkit / Spigot / Paper / Purpur / Folia',
+      loaderBukkitName: 'Bukkit Series',
+      installMods: 'mods/',
+      installPlugins: 'plugins/',
+      unsupportedShort: 'Unsupported',
+      hashLabel: 'SHA-256',
+      hashUnavailable: 'Not provided by mirror (GitHub API rate-limited)',
+      copyHash: 'Copy hash',
+      copiedHash: 'Copied',
+      closeModal: 'Close',
+      autoSwitchedLoader: 'Cleared {prev} (unsupported on MC {ver})',
+    }
+  : {
+      mcLabel: 'Minecraft 版本',
+      mcPlaceholder: '请选择 Minecraft 版本',
+      loaderLabel: '加载器',
+      loaderPlaceholder: '请选择加载器',
+      loaderPickMcFirst: '请先选择 Minecraft 版本',
+      releaseTitle: 'Erbium 版本',
+      releasePickGuide: '请先在上方选择 Minecraft 版本和加载器以加载对应标签列表。',
+      resultIdle: '请在上方选择一个 Erbium 版本标签。',
+      resultReadyHint: '点击「更新日志」或「下载」时才会按标签请求资源信息与文件哈希。',
+      loaderUnsupportedTip: 'Minecraft {ver} 暂不支持 {loader}',
+      neo120Note: 'NeoForge 1.20.1 未纳入官方支持，可尝试使用 Forge 1.20 版本。',
+      badgeLatestStable: '最新稳定版',
+      badgeLatestPre: '最新预发布',
+      badgeStable: '稳定版',
+      badgePre: '预发布',
+      filterAll: '全部',
+      filterStable: '稳定版',
+      filterPre: '预发布',
+      proxyLabel: '下载线路',
+      proxyAuto: '自动（最低延迟）',
+      proxyDirect: 'GitHub 直连',
+      probeBtn: '测速',
+      probing: '测速中…',
+      refreshBtn: '刷新',
+      refreshing: '更新中…',
+      loadingTags: '正在获取版本标签列表…',
+      loadingTagDetail: '正在按标签请求资源信息与更新日志…',
+      updatingBg: '正在后台检查新标签…',
+      cacheFresh: '标签缓存 · {time}',
+      cacheStaleWarn: '更新失败 · 当前显示旧缓存（{time}）',
+      allFailedTitle: '暂时无法获取版本标签',
+      allFailedDesc: '所有 API 节点均请求失败，且本地暂无可用缓存。',
+      officialBtn: '前往 GitHub Releases ↗',
+      retryBtn: '重试',
+      emptyFilter: '当前筛选条件下没有匹配的版本标签。',
+      changelogBtn: '更新日志',
+      changelogTitle: '更新日志 · {tag}',
+      changelogEmpty: '该发行版暂无更新日志内容。',
+      downloadBtn: '下载',
+      downloadingBtn: '获取中…',
+      manualDownload: '重新下载 ↗',
+      noBuildForMc: '发行版 {tag} 未包含 Minecraft {ver} 的构建。',
+      detailFailed: '获取 {tag} 的资源信息失败，请稍后重试。',
+      viewNotes: '发行页 ↗',
+      apiSource: '来源：{host}',
+      msUnit: '{ms}ms',
+      timeoutLabel: '超时',
+      newerKept: '已保留本地较新标签（当前代理返回数据较旧）',
+      loaderBukkitTitle: 'Bukkit / Spigot / Paper / Purpur / Folia',
+      loaderBukkitName: 'Bukkit 系列',
+      installMods: 'mods/',
+      installPlugins: 'plugins/',
+      unsupportedShort: '不支持',
+      hashLabel: 'SHA-256',
+      hashUnavailable: '镜像未返回 SHA-256（GitHub API 限流或无摘要）',
+      copyHash: '复制哈希',
+      copiedHash: '已复制',
+      closeModal: '关闭',
+      autoSwitchedLoader: '已清除 {prev}（MC {ver} 不支持）',
+    };
+
+const serializedLabels = JSON.stringify(labels);
+---
+
+<div
+  class:list={['dl-center', { 'is-embedded': embedded }]}
+  data-dl-root
+  data-lang={isEn ? 'en' : 'zh'}
+  data-labels={serializedLabels}
+>
+  <div class="dl-util-bar">
+    <div class="dl-status-wrap">
+      <span class="dl-status-text" data-dl-status-text>{labels.loadingTags}</span>
+    </div>
+    <div class="dl-controls">
+      <!-- Custom Dropdown: Download Mirror -->
+      <div class="dl-dd dl-dd-proxy" data-dd="proxy">
+        <button type="button" class="dl-dd-trigger dl-dd-trigger-compact" data-dd-trigger aria-haspopup="listbox" aria-expanded="false">
+          <span class="dl-dd-prefix">{labels.proxyLabel}</span>
+          <span class="dl-dd-value" data-dd-value>{labels.proxyAuto}</span>
+          <svg class="dl-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <div class="dl-dd-menu dl-scroll-area" data-dd-menu role="listbox" hidden></div>
+      </div>
+
+      <button type="button" class="dl-action-btn" data-dl-probe>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <span data-dl-probe-label>{labels.probeBtn}</span>
+      </button>
+
+      <button type="button" class="dl-action-btn" data-dl-refresh>
+        <svg class="dl-refresh-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+          <path d="M21 3v5h-5"/>
+        </svg>
+        <span data-dl-refresh-label>{labels.refreshBtn}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="dl-wizard" data-dl-wizard>
+    <!-- Row 1: Minecraft Version & Loader side by side (Custom Dropdowns) -->
+    <div class="dl-selectors-row">
+      <div class="dl-field">
+        <span class="dl-field-label">{labels.mcLabel}</span>
+        <div class="dl-dd" data-dd="mc">
+          <button type="button" class="dl-dd-trigger" data-dd-trigger aria-haspopup="listbox" aria-expanded="false">
+            <span class="dl-dd-value is-placeholder" data-dd-value>{labels.mcPlaceholder}</span>
+            <svg class="dl-dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="dl-dd-menu dl-scroll-area" data-dd-menu role="listbox" hidden></div>
+        </div>
+      </div>
+
+      <div class="dl-field">
+        <span class="dl-field-label">{labels.loaderLabel}</span>
+        <div class="dl-dd" data-dd="loader">
+          <button type="button" class="dl-dd-trigger" data-dd-trigger aria-haspopup="listbox" aria-expanded="false" disabled>
+            <span class="dl-dd-value is-placeholder" data-dd-value>{labels.loaderPickMcFirst}</span>
+            <svg class="dl-dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="dl-dd-menu dl-scroll-area" data-dd-menu role="listbox" hidden></div>
+        </div>
+        <span class="dl-field-note" data-dl-loader-note></span>
+      </div>
+    </div>
+
+    <!-- Row 2: Erbium Version Tags -->
+    <section class="dl-step">
+      <div class="dl-step-head">
+        <span class="dl-step-title">{labels.releaseTitle}</span>
+        <div class="dl-seg" role="tablist" aria-label={labels.filterAll}>
+          <button type="button" class="dl-seg-btn active" data-dl-stability="all">{labels.filterAll}</button>
+          <button type="button" class="dl-seg-btn" data-dl-stability="stable">{labels.filterStable}</button>
+          <button type="button" class="dl-seg-btn" data-dl-stability="pre">{labels.filterPre}</button>
+        </div>
+      </div>
+      <div class="dl-release-list dl-scroll-area" data-dl-release-list>
+        <div class="dl-empty">{labels.releasePickGuide}</div>
+      </div>
+    </section>
+
+    <!-- Row 3: Selected Summary + File Hash + Actions: Changelog (LEFT) | Download (RIGHT) -->
+    <section class="dl-result-bar" data-dl-result-bar>
+      <div class="dl-result-info" data-dl-result-info>
+        <span class="dl-result-placeholder">{labels.resultIdle}</span>
+      </div>
+      <div class="dl-result-actions">
+        <button type="button" class="dl-btn-secondary" data-dl-changelog-btn disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span data-dl-changelog-btn-label>{labels.changelogBtn}</span>
+        </button>
+
+        <button type="button" class="dl-btn-primary" data-dl-download-btn disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-dl-download-btn-label>{labels.downloadBtn}</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fatal error view (only when no cache and all APIs fail) -->
+  <div class="dl-error-card" data-dl-error hidden>
+    <div class="dl-error-title">{labels.allFailedTitle}</div>
+    <p class="dl-error-desc">{labels.allFailedDesc}</p>
+    <div class="dl-error-actions">
+      <a class="dl-btn-primary" href="https://github.com/ZCT-Studio/erbium/releases" target="_blank" rel="noreferrer">{labels.officialBtn}</a>
+      <button type="button" class="dl-action-btn" data-dl-inline-retry>{labels.retryBtn}</button>
+    </div>
+  </div>
+
+  <!-- Changelog Modal (moved to document.body at runtime so position:fixed escapes transformed slides) -->
+  <div class="dl-modal-backdrop" data-dl-modal hidden role="dialog" aria-modal="true">
+    <div class="dl-modal-card">
+      <div class="dl-modal-head">
+        <div class="dl-modal-title-wrap">
+          <span class="dl-modal-title" data-dl-modal-title></span>
+          <a class="dl-modal-ext" data-dl-modal-ext target="_blank" rel="noreferrer">{labels.viewNotes}</a>
+        </div>
+        <button type="button" class="dl-modal-close" data-dl-modal-close aria-label={labels.closeModal}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dl-modal-body dl-scroll-area" data-dl-modal-body></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GITHUB_API = 'https://api.github.com/repos/ZCT-Studio/erbium/releases';
+  const OFFICIAL_DOWNLOAD_PREFIX = 'https://github.com/ZCT-Studio/erbium/releases/download/';
+
+  const API_LIST_PROVIDERS = [
+    'https://ungh.cc/repos/ZCT-Studio/erbium/releases',
+    GITHUB_API,
+  ];
+
+  // For on-demand per-tag detail (GitHub API & compatible mirrors return real sha256 digest!)
+  function getTagDetailProviders(tag: string): string[] {
+    const safeTag = encodeURIComponent(tag).replace(/%2F/gi, '/');
+    const ghTagUrl = `${GITHUB_API}/tags/${safeTag}`;
+    return [
+      `https://gh-proxy.com/${ghTagUrl}`,
+      `https://xsadwsd.kdns.fr/${ghTagUrl}`,
+      `https://tvv.tw/${ghTagUrl}`,
+      ghTagUrl,
+    ];
+  }
+
+  const DOWNLOAD_PROXIES = [
+    'https://gh-proxy.com/',
+    'https://xsadwsd.kdns.fr/',
+    'https://tvv.tw/',
+    'https://ghproxy.imciel.com/',
+    '', // GitHub 官方直连
+  ];
+
+  const TAGS_TTL_MS = 5 * 60 * 1000;
+  const DETAIL_TTL_MS = 30 * 60 * 1000;
+  const LATENCY_TTL_MS = 30 * 60 * 1000;
+
+  const KEY_TAGS = 'erbium_dl_tags_v1';
+  const KEY_DETAIL_PREFIX = 'erbium_dl_tag_detail_v1:';
+  const KEY_API_LAT = 'erbium_dl_api_latency_v1';
+  const KEY_PROXY_LAT = 'erbium_dl_proxy_latency_v1';
+  const KEY_SELECTED_PROXY = 'erbium_dl_selected_proxy_v1';
+  const KEY_FORCE_SESSION = 'erbium_dl_force_refresh';
+
+  type LoaderId = 'fabric' | 'quilt' | 'forge' | 'neoforge' | 'bukkit';
+
+  interface McVersionEntry {
+    id: string;
+    label: string;
+    modGroup: '1.20' | '1.21' | '1.21.9' | '26.1' | '26.4';
+    loaders: LoaderId[];
+  }
+
+  // Only supported MC versions (unsupported gap versions removed per requirement)
+  const MC_VERSIONS: McVersionEntry[] = [
+    { id: '26.4.1', label: '26.4.1', modGroup: '26.4', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.4', label: '26.4', modGroup: '26.4', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.3', label: '26.3', modGroup: '26.1', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.2', label: '26.2', modGroup: '26.1', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.1.2', label: '26.1.2', modGroup: '26.1', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.1.1', label: '26.1.1', modGroup: '26.1', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '26.1', label: '26.1', modGroup: '26.1', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.21.11', label: '1.21.11', modGroup: '1.21.9', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.21.10', label: '1.21.10', modGroup: '1.21.9', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.21.9', label: '1.21.9', modGroup: '1.21.9', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.21.1', label: '1.21.1', modGroup: '1.21', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.21', label: '1.21', modGroup: '1.21', loaders: ['fabric', 'quilt', 'forge', 'neoforge', 'bukkit'] },
+    { id: '1.20.1', label: '1.20.1', modGroup: '1.20', loaders: ['fabric', 'quilt', 'forge', 'bukkit'] },
+    { id: '1.20', label: '1.20', modGroup: '1.20', loaders: ['fabric', 'quilt', 'forge', 'bukkit'] },
+  ];
+
+  interface LoaderEntry {
+    id: LoaderId;
+    name: string;
+    channel: 'MOD' | 'PLUGIN';
+  }
+
+  const LOADERS: LoaderEntry[] = [
+    { id: 'fabric', name: 'Fabric', channel: 'MOD' },
+    { id: 'quilt', name: 'Quilt', channel: 'MOD' },
+    { id: 'forge', name: 'Forge', channel: 'MOD' },
+    { id: 'neoforge', name: 'NeoForge', channel: 'MOD' },
+    { id: 'bukkit', name: 'Bukkit', channel: 'PLUGIN' },
+  ];
+
+  interface ReleaseTagEntry {
+    tag: string;
+    shortTag: string;
+    channel: 'MOD' | 'PLUGIN' | 'OTHER';
+    prerelease: boolean;
+    publishedAt: string;
+    htmlUrl: string;
+  }
+
+  interface TagsCache {
+    fetchedAt: number;
+    maxPublishedMs: number;
+    provider: string;
+    tags: ReleaseTagEntry[];
+  }
+
+  interface ReleaseAsset {
+    name: string;
+    url: string; // Always raw official GitHub URL (never proxied)
+    size: number;
+    downloads: number;
+    digest: string; // e.g. "sha256:..." when returned by GitHub API
+  }
+
+  interface ReleaseDetail {
+    tag: string;
+    fetchedAt: number;
+    provider: string;
+    htmlUrl: string;
+    markdown: string;
+    assets: ReleaseAsset[];
+  }
+
+  interface LatencyEntry {
+    ms: number;
+    ok: boolean;
+    at: number;
+  }
+
+  type LatencyMap = Record<string, LatencyEntry>;
+
+  function readJson<T>(key: string): T | null {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeJson(key: string, value: unknown) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function safeUrlHost(url: string): string {
+    if (!url) return 'github.com';
+    try {
+      return new URL(url).hostname;
+    } catch {
+      return url;
+    }
+  }
+
+  function isValidDownloadUrl(url: unknown): url is string {
+    return typeof url === 'string' && url.startsWith(OFFICIAL_DOWNLOAD_PREFIX);
+  }
+
+  function deriveChannel(tag: string): 'MOD' | 'PLUGIN' | 'OTHER' {
+    const upper = tag.toUpperCase();
+    if (upper.startsWith('PLUGIN/')) return 'PLUGIN';
+    if (upper.startsWith('MOD/')) return 'MOD';
+    return 'OTHER';
+  }
+
+  function deriveShortTag(tag: string): string {
+    return tag.replace(/^(MOD|PLUGIN)\//i, '');
+  }
+
+  function deriveAssetName(url: string, explicitName?: unknown): string {
+    if (typeof explicitName === 'string' && explicitName.trim()) return explicitName.trim();
+    try {
+      const seg = new URL(url).pathname.split('/').pop() || '';
+      return decodeURIComponent(seg);
+    } catch {
+      return url.split('/').pop() || 'asset.jar';
+    }
+  }
+
+  function deriveReleaseHtmlUrl(tag: string, explicitUrl?: unknown): string {
+    if (typeof explicitUrl === 'string' && /^https:\/\/github\.com\/ZCT-Studio\/erbium\/releases\//i.test(explicitUrl)) {
+      return explicitUrl;
+    }
+    return `https://github.com/ZCT-Studio/erbium/releases/tag/${encodeURIComponent(tag).replace(/%2F/gi, '/')}`;
+  }
+
+  function normalizeSingleDetail(item: unknown, provider: string): ReleaseDetail | null {
+    if (!item || typeof item !== 'object') return null;
+    const r = item as Record<string, unknown>;
+    if (r.draft === true) return null;
+    const tag = typeof r.tag_name === 'string' ? r.tag_name.trim() : typeof r.tag === 'string' ? r.tag.trim() : '';
+    if (!tag) return null;
+
+    const rawAssets = Array.isArray(r.assets) ? r.assets : [];
+    const assets: ReleaseAsset[] = [];
+    for (const a of rawAssets) {
+      if (!a || typeof a !== 'object') continue;
+      const ao = a as Record<string, unknown>;
+      const url = ao.browser_download_url ?? ao.downloadUrl;
+      if (!isValidDownloadUrl(url)) continue;
+      const name = deriveAssetName(url, ao.name);
+      if (!/\.jar$/i.test(name)) continue;
+      const size = typeof ao.size === 'number' && Number.isFinite(ao.size) && ao.size >= 0 ? ao.size : 0;
+      const downloads =
+        typeof ao.download_count === 'number' && Number.isFinite(ao.download_count)
+          ? ao.download_count
+          : typeof ao.downloadCount === 'number' && Number.isFinite(ao.downloadCount)
+            ? ao.downloadCount
+            : 0;
+      const digest = typeof ao.digest === 'string' ? ao.digest.trim() : '';
+      assets.push({ name, url, size, downloads, digest });
+    }
+    assets.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+
+    const markdown =
+      typeof r.markdown === 'string'
+        ? r.markdown
+        : typeof r.body === 'string'
+          ? r.body
+          : '';
+
+    return {
+      tag,
+      fetchedAt: Date.now(),
+      provider,
+      htmlUrl: deriveReleaseHtmlUrl(tag, r.html_url ?? r.htmlUrl),
+      markdown: markdown.slice(0, 24000),
+      assets,
+    };
+  }
+
+  function extractTagsAndSessionDetails(payload: unknown, provider: string): { tags: ReleaseTagEntry[]; details: ReleaseDetail[] } | null {
+    const rawList = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === 'object' && Array.isArray((payload as { releases?: unknown }).releases)
+        ? (payload as { releases: unknown[] }).releases
+        : null;
+
+    if (!rawList || rawList.length === 0) return null;
+
+    const tags: ReleaseTagEntry[] = [];
+    const details: ReleaseDetail[] = [];
+    for (const item of rawList) {
+      if (!item || typeof item !== 'object') continue;
+      const r = item as Record<string, unknown>;
+      if (r.draft === true) continue;
+      const tag = typeof r.tag_name === 'string' ? r.tag_name.trim() : typeof r.tag === 'string' ? r.tag.trim() : '';
+      if (!tag) continue;
+      const publishedRaw =
+        typeof r.published_at === 'string'
+          ? r.published_at
+          : typeof r.publishedAt === 'string'
+            ? r.publishedAt
+            : typeof r.createdAt === 'string'
+              ? r.createdAt
+              : '';
+      const publishedMs = Date.parse(publishedRaw);
+      if (!Number.isFinite(publishedMs)) continue;
+
+      tags.push({
+        tag,
+        shortTag: deriveShortTag(tag),
+        channel: deriveChannel(tag),
+        prerelease: Boolean(r.prerelease),
+        publishedAt: new Date(publishedMs).toISOString(),
+        htmlUrl: deriveReleaseHtmlUrl(tag, r.html_url ?? r.htmlUrl),
+      });
+
+      const detail = normalizeSingleDetail(item, provider);
+      if (detail) details.push(detail);
+    }
+
+    if (tags.length === 0) return null;
+    tags.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+    return { tags, details };
+  }
+
+  function isValidTagsCache(data: unknown): data is TagsCache {
+    if (!data || typeof data !== 'object') return false;
+    const c = data as Record<string, unknown>;
+    if (typeof c.fetchedAt !== 'number' || typeof c.maxPublishedMs !== 'number' || !Array.isArray(c.tags)) {
+      return false;
+    }
+    return c.tags.length > 0 && c.tags.every((t) => {
+      if (!t || typeof t !== 'object') return false;
+      const to = t as Record<string, unknown>;
+      return typeof to.tag === 'string' && typeof to.publishedAt === 'string' && typeof to.channel === 'string';
+    });
+  }
+
+  function isValidDetailCache(data: unknown): data is ReleaseDetail {
+    if (!data || typeof data !== 'object') return false;
+    const d = data as Record<string, unknown>;
+    return (
+      typeof d.tag === 'string' &&
+      typeof d.fetchedAt === 'number' &&
+      Array.isArray(d.assets) &&
+      d.assets.every((a) => a && typeof a === 'object' && isValidDownloadUrl((a as Record<string, unknown>).url))
+    );
+  }
+
+  function getMaxPublishedMs(tags: ReleaseTagEntry[]): number {
+    return tags.reduce((max, t) => Math.max(max, Date.parse(t.publishedAt) || 0), 0);
+  }
+
+  function getLatencyMap(key: string): LatencyMap {
+    const raw = readJson<LatencyMap>(key);
+    if (!raw || typeof raw !== 'object') return {};
+    const now = Date.now();
+    const out: LatencyMap = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (v && typeof v.ms === 'number' && typeof v.ok === 'boolean' && typeof v.at === 'number' && now - v.at < LATENCY_TTL_MS) {
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  function recordLatency(key: string, node: string, ms: number, ok: boolean) {
+    const map = getLatencyMap(key);
+    map[node] = { ms: Math.max(1, Math.round(ms)), ok, at: Date.now() };
+    writeJson(key, map);
+  }
+
+  function getSortedApiListProviders(): string[] {
+    const lat = getLatencyMap(KEY_API_LAT);
+    return [...API_LIST_PROVIDERS].sort((a, b) => {
+      const la = lat[a];
+      const lb = lat[b];
+      if (la?.ok && lb?.ok) return la.ms - lb.ms;
+      if (la?.ok) return -1;
+      if (lb?.ok) return 1;
+      if (la && !la.ok && !lb) return 1;
+      if (lb && !lb.ok && !la) return -1;
+      return API_LIST_PROVIDERS.indexOf(a) - API_LIST_PROVIDERS.indexOf(b);
+    });
+  }
+
+  function getFastestProxy(): string {
+    const lat = getLatencyMap(KEY_PROXY_LAT);
+    let best = DOWNLOAD_PROXIES[0];
+    let bestMs = Infinity;
+    for (const p of DOWNLOAD_PROXIES) {
+      const entry = lat[p];
+      if (entry?.ok && entry.ms < bestMs) {
+        bestMs = entry.ms;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  function formatBytes(bytes: number): string {
+    if (!bytes) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function findAssetForSelection(detail: ReleaseDetail, mc: McVersionEntry, loader: LoaderEntry): ReleaseAsset | null {
+    if (!mc.loaders.includes(loader.id)) return null;
+    if (loader.channel === 'PLUGIN') {
+      if (deriveChannel(detail.tag) !== 'PLUGIN') return null;
+      return detail.assets.find((a) => /bukkit/i.test(a.name)) ?? detail.assets[0] ?? null;
+    }
+    if (deriveChannel(detail.tag) !== 'MOD') return null;
+    const suffix = `+universal${mc.modGroup}.jar`.toLowerCase();
+    return detail.assets.find((a) => a.name.toLowerCase().endsWith(suffix)) ?? null;
+  }
+
+  function escapeHtml(str: string): string {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeHref(url: string): string | null {
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return null;
+  }
+
+  function renderSafeMarkdown(md: string): string {
+    if (!md || !md.trim()) return '';
+    const rawLines = md.replace(/\r\n/g, '\n').split('\n');
+    const refMap = new Map<string, string>();
+    const lines: string[] = [];
+
+    for (const line of rawLines) {
+      const m = line.match(/^\s*\[([^\]]+)\]:\s*(\S+)\s*$/);
+      if (m) {
+        const safe = sanitizeHref(m[2]);
+        if (safe) refMap.set(m[1].trim().toLowerCase(), safe);
+      } else {
+        lines.push(line);
+      }
+    }
+
+    function renderInline(text: string): string {
+      return text
+        .split(/<br\s*\/?>/gi)
+        .map((seg) => {
+          const tokens: string[] = [];
+          const stash = (html: string) => {
+            tokens.push(html);
+            return `\u0000${tokens.length - 1}\u0000`;
+          };
+          let s = seg;
+          s = s.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${escapeHtml(code)}</code>`));
+          s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (full, label, href) => {
+            const safe = sanitizeHref(href);
+            if (!safe) return full;
+            return stash(`<a href="${escapeHtml(safe)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`);
+          });
+          s = s.replace(/\[([^\]]+)\](?!\()/g, (full, label) => {
+            const safe = refMap.get(String(label).trim().toLowerCase());
+            if (!safe) return full;
+            return stash(`<a href="${escapeHtml(safe)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`);
+          });
+          s = escapeHtml(s);
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          return s.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? '');
+        })
+        .join('<br>');
+    }
+
+    const out: string[] = [];
+    let listOpen = false;
+    let liOpen = false;
+    let subListOpen = false;
+    const closeSubList = () => { if (subListOpen) { out.push('</ul>'); subListOpen = false; } };
+    const closeLi = () => { closeSubList(); if (liOpen) { out.push('</li>'); liOpen = false; } };
+    const closeList = () => { closeLi(); if (listOpen) { out.push('</ul>'); listOpen = false; } };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) { closeList(); out.push('<hr>'); continue; }
+      const hm = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (hm) { closeList(); const lv = Math.min(4, Math.max(3, hm[1].length + 1)); out.push(`<h${lv}>${renderInline(hm[2])}</h${lv}>`); continue; }
+      const nm = line.match(/^(\s{2,})[-*]\s+(.+)$/);
+      if (nm && listOpen) {
+        if (!subListOpen) { out.push('<ul class="dl-md-sub">'); subListOpen = true; }
+        out.push(`<li>${renderInline(nm[2])}</li>`);
+        continue;
+      }
+      const bm = line.match(/^[-*]\s+(.+)$/);
+      if (bm) {
+        if (!listOpen) { out.push('<ul>'); listOpen = true; }
+        closeLi();
+        out.push(`<li>${renderInline(bm[1])}`);
+        liOpen = true;
+        continue;
+      }
+      if (liOpen && (/^<br\s*\/?>/i.test(trimmed) || /^\s{2,}/.test(line))) {
+        out.push(renderInline(trimmed));
+        continue;
+      }
+      closeList();
+      out.push(`<p>${renderInline(trimmed)}</p>`);
+    }
+    closeList();
+    return out.join('');
+  }
+
+  // Shared bottom copy toast matching erbium-wiki (#erbium-copy-toast)
+  function showCopyToast(message: string) {
+    let toast = document.getElementById('erbium-copy-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'erbium-copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(toast);
+    }
+    toast.querySelector('.is-leaving')?.remove();
+    const previous = toast.firstElementChild;
+    if (previous) {
+      previous.classList.add('is-leaving');
+      window.setTimeout(() => previous.remove(), 300);
+    }
+    const item = document.createElement('div');
+    item.className = 'erbium-copy-message';
+    item.textContent = message;
+    toast.append(item);
+    window.setTimeout(() => item.remove(), 2500);
+  }
+
+  // Detect Ctrl+F5 / Shift+F5 / Cmd+Shift+R so the next reload bypasses localStorage cache
+  if (!document.documentElement.dataset.erbiumDlKeyBound) {
+    document.documentElement.dataset.erbiumDlKeyBound = 'true';
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'F5' && (e.ctrlKey || e.shiftKey)) || (e.key.toLowerCase() === 'r' && (e.ctrlKey || e.metaKey) && e.shiftKey)) {
+        try {
+          sessionStorage.setItem(KEY_FORCE_SESSION, '1');
+        } catch {
+          // Ignore
+        }
+      }
+    });
+  }
+
+  function consumeForceReloadFlag(): boolean {
+    try {
+      const flag = sessionStorage.getItem(KEY_FORCE_SESSION);
+      if (flag === '1') {
+        sessionStorage.removeItem(KEY_FORCE_SESSION);
+        return true;
+      }
+    } catch {
+      // Ignore
+    }
+    return false;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-dl-root]').forEach((rootEl) => {
+    const isEn = rootEl.dataset.lang === 'en';
+    const labels = JSON.parse(rootEl.dataset.labels || '{}') as Record<string, string>;
+
+    const statusTextEl = rootEl.querySelector<HTMLElement>('[data-dl-status-text]')!;
+    const probeBtn = rootEl.querySelector<HTMLButtonElement>('[data-dl-probe]')!;
+    const probeLabel = rootEl.querySelector<HTMLElement>('[data-dl-probe-label]')!;
+    const refreshBtn = rootEl.querySelector<HTMLButtonElement>('[data-dl-refresh]')!;
+    const refreshLabel = rootEl.querySelector<HTMLElement>('[data-dl-refresh-label]')!;
+
+    const wizardEl = rootEl.querySelector<HTMLElement>('[data-dl-wizard]')!;
+    const errorEl = rootEl.querySelector<HTMLElement>('[data-dl-error]')!;
+    const loaderNote = rootEl.querySelector<HTMLElement>('[data-dl-loader-note]')!;
+    const releaseListEl = rootEl.querySelector<HTMLElement>('[data-dl-release-list]')!;
+
+    const resultInfoEl = rootEl.querySelector<HTMLElement>('[data-dl-result-info]')!;
+    const changelogBtn = rootEl.querySelector<HTMLButtonElement>('[data-dl-changelog-btn]')!;
+    const downloadBtn = rootEl.querySelector<HTMLButtonElement>('[data-dl-download-btn]')!;
+    const downloadBtnLabel = rootEl.querySelector<HTMLElement>('[data-dl-download-btn-label]')!;
+
+    // Custom dropdown handles
+    const ddProxy = rootEl.querySelector<HTMLElement>('[data-dd="proxy"]')!;
+    const ddMc = rootEl.querySelector<HTMLElement>('[data-dd="mc"]')!;
+    const ddLoader = rootEl.querySelector<HTMLElement>('[data-dd="loader"]')!;
+    const allDropdowns = [ddProxy, ddMc, ddLoader];
+
+    // Changelog Modal — move directly under document.body so position:fixed isn't trapped by transformed slides
+    const modalEl = rootEl.querySelector<HTMLElement>('[data-dl-modal]')!;
+    const modalTitleEl = modalEl.querySelector<HTMLElement>('[data-dl-modal-title]')!;
+    const modalExtEl = modalEl.querySelector<HTMLAnchorElement>('[data-dl-modal-ext]')!;
+    const modalBodyEl = modalEl.querySelector<HTMLElement>('[data-dl-modal-body]')!;
+    const modalCloseBtn = modalEl.querySelector<HTMLButtonElement>('[data-dl-modal-close]')!;
+    document.body.appendChild(modalEl);
+
+    // State — NO pre-selection for MC version, loader, or Erbium tag!
+    let tagsCache: TagsCache | null = null;
+    // Ephemeral fallback detail map populated from ungh.cc list API for current session ONLY (not persisted to localStorage)
+    const sessionFallbackDetails = new Map<string, ReleaseDetail>();
+    let stabilityFilter: 'all' | 'stable' | 'pre' = 'all';
+    let selectedMcId: string | null = null;
+    let selectedLoaderId: LoaderId | null = null;
+    let selectedTag: string | null = null;
+    let resolvedDetail: ReleaseDetail | null = null;
+    let detailErrorMsg = '';
+    let isFetchingTags = false;
+    let isFetchingDetail = false;
+    let isProbing = false;
+    let transientLoaderNote = '';
+    let selectedProxy = 'auto';
+
+    const storedProxy = (() => {
+      try {
+        return localStorage.getItem(KEY_SELECTED_PROXY);
+      } catch {
+        return null;
+      }
+    })();
+    if (storedProxy !== null && (storedProxy === 'auto' || DOWNLOAD_PROXIES.includes(storedProxy))) {
+      selectedProxy = storedProxy;
+    }
+
+    const fmtTime = (ms: number) =>
+      new Intl.DateTimeFormat(isEn ? 'en' : 'zh-CN', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(ms));
+
+    const fmtDate = (iso: string) =>
+      new Intl.DateTimeFormat(isEn ? 'en' : 'zh-CN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: isEn ? undefined : false,
+      }).format(new Date(iso));
+
+    function getSelectedMc(): McVersionEntry | null {
+      return selectedMcId ? MC_VERSIONS.find((m) => m.id === selectedMcId) ?? null : null;
+    }
+
+    function getSelectedLoader(): LoaderEntry | null {
+      return selectedLoaderId ? LOADERS.find((l) => l.id === selectedLoaderId) ?? null : null;
+    }
+
+    function getLoaderDisplayName(loader: LoaderEntry): string {
+      return loader.id === 'bukkit' ? labels.loaderBukkitName : loader.name;
+    }
+
+    function resolveActiveProxy(): string {
+      return selectedProxy === 'auto' ? getFastestProxy() : selectedProxy;
+    }
+
+    function setStatus(text: string, tone: 'normal' | 'warn' | 'busy' = 'normal') {
+      statusTextEl.textContent = text;
+      statusTextEl.dataset.tone = tone;
+    }
+
+    // ---- Custom Dropdown helpers ----
+    function closeAllDropdowns(except?: HTMLElement) {
+      allDropdowns.forEach((dd) => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        dd.querySelector<HTMLElement>('[data-dd-menu]')!.hidden = true;
+        dd.querySelector<HTMLButtonElement>('[data-dd-trigger]')!.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    allDropdowns.forEach((dd) => {
+      const trigger = dd.querySelector<HTMLButtonElement>('[data-dd-trigger]')!;
+      const menu = dd.querySelector<HTMLElement>('[data-dd-menu]')!;
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (trigger.disabled) return;
+        const willOpen = menu.hidden;
+        closeAllDropdowns(willOpen ? dd : undefined);
+        menu.hidden = !willOpen;
+        dd.classList.toggle('is-open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
+    document.addEventListener('click', () => closeAllDropdowns());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDropdowns();
+        if (!modalEl.hidden) {
+          modalEl.hidden = true;
+        }
+      }
+    });
+
+    function renderProxyDropdown() {
+      const lat = getLatencyMap(KEY_PROXY_LAT);
+      const valEl = ddProxy.querySelector<HTMLElement>('[data-dd-value]')!;
+      const menuEl = ddProxy.querySelector<HTMLElement>('[data-dd-menu]')!;
+
+      const formatNode = (prefix: string) => {
+        if (prefix === 'auto') {
+          const fastest = getFastestProxy();
+          const entry = lat[fastest];
+          const host = fastest ? safeUrlHost(fastest) : labels.proxyDirect;
+          return entry?.ok
+            ? `${labels.proxyAuto} · ${host} (${labels.msUnit.replace('{ms}', String(entry.ms))})`
+            : labels.proxyAuto;
+        }
+        const name = prefix ? safeUrlHost(prefix) : labels.proxyDirect;
+        const entry = lat[prefix];
+        if (!entry) return name;
+        return entry.ok
+          ? `${name} (${labels.msUnit.replace('{ms}', String(entry.ms))})`
+          : `${name} (${labels.timeoutLabel})`;
+      };
+
+      valEl.textContent = selectedProxy === 'auto'
+        ? (() => {
+            const fastest = getFastestProxy();
+            const entry = lat[fastest];
+            return entry?.ok ? `${labels.proxyAuto} (${entry.ms}ms)` : labels.proxyAuto;
+          })()
+        : selectedProxy
+          ? safeUrlHost(selectedProxy)
+          : labels.proxyDirect;
+
+      const options = ['auto', ...DOWNLOAD_PROXIES];
+      menuEl.innerHTML = options
+        .map((opt) => {
+          const active = opt === selectedProxy;
+          return `<button type="button" class="dl-dd-option${active ? ' active' : ''}" role="option" aria-selected="${active}" data-proxy-val="${escapeHtml(opt)}">
+            <span>${escapeHtml(formatNode(opt))}</span>
+            ${active ? '<span class="dl-dd-check">✓</span>' : ''}
+          </button>`;
+        })
+        .join('');
+
+      menuEl.querySelectorAll<HTMLButtonElement>('[data-proxy-val]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedProxy = btn.dataset.proxyVal ?? 'auto';
+          try {
+            localStorage.setItem(KEY_SELECTED_PROXY, selectedProxy);
+          } catch {
+            // Ignore
+          }
+          closeAllDropdowns();
+          renderProxyDropdown();
+          renderResultBar();
+        });
+      });
+    }
+
+    function renderMcDropdown() {
+      const mc = getSelectedMc();
+      const valEl = ddMc.querySelector<HTMLElement>('[data-dd-value]')!;
+      const menuEl = ddMc.querySelector<HTMLElement>('[data-dd-menu]')!;
+
+      if (mc) {
+        valEl.textContent = `Minecraft ${mc.label}`;
+        valEl.classList.remove('is-placeholder');
+      } else {
+        valEl.textContent = labels.mcPlaceholder;
+        valEl.classList.add('is-placeholder');
+      }
+
+      menuEl.innerHTML = MC_VERSIONS.map((v) => {
+        const active = v.id === selectedMcId;
+        return `<button type="button" class="dl-dd-option${active ? ' active' : ''}" role="option" aria-selected="${active}" data-mc-val="${escapeHtml(v.id)}">
+          <span class="dl-mono">Minecraft ${escapeHtml(v.label)}</span>
+          ${active ? '<span class="dl-dd-check">✓</span>' : ''}
+        </button>`;
+      }).join('');
+
+      menuEl.querySelectorAll<HTMLButtonElement>('[data-mc-val]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nextMcId = btn.dataset.mcVal || null;
+          selectedMcId = nextMcId;
+          transientLoaderNote = '';
+          detailErrorMsg = '';
+          const nextMc = getSelectedMc();
+          if (nextMc && selectedLoaderId && !nextMc.loaders.includes(selectedLoaderId)) {
+            const prevLoader = getSelectedLoader();
+            transientLoaderNote = labels.autoSwitchedLoader
+              .replace('{prev}', prevLoader ? getLoaderDisplayName(prevLoader) : selectedLoaderId)
+              .replace('{ver}', nextMc.label);
+            selectedLoaderId = null;
+            selectedTag = null;
+            resolvedDetail = null;
+          }
+          closeAllDropdowns();
+          render();
+        });
+      });
+    }
+
+    function renderLoaderDropdown() {
+      const mc = getSelectedMc();
+      const loader = getSelectedLoader();
+      const trigger = ddLoader.querySelector<HTMLButtonElement>('[data-dd-trigger]')!;
+      const valEl = ddLoader.querySelector<HTMLElement>('[data-dd-value]')!;
+      const menuEl = ddLoader.querySelector<HTMLElement>('[data-dd-menu]')!;
+
+      trigger.disabled = !mc;
+      const neoNote = mc && (mc.id === '1.20' || mc.id === '1.20.1') ? labels.neo120Note : '';
+      loaderNote.textContent = transientLoaderNote || neoNote;
+
+      if (!mc) {
+        valEl.textContent = labels.loaderPickMcFirst;
+        valEl.classList.add('is-placeholder');
+        menuEl.innerHTML = '';
+        return;
+      }
+
+      if (loader) {
+        valEl.textContent = getLoaderDisplayName(loader);
+        valEl.classList.remove('is-placeholder');
+      } else {
+        valEl.textContent = labels.loaderPlaceholder;
+        valEl.classList.add('is-placeholder');
+      }
+
+      menuEl.innerHTML = LOADERS.map((l) => {
+        const supported = mc.loaders.includes(l.id);
+        const active = supported && l.id === selectedLoaderId;
+        const name = getLoaderDisplayName(l);
+        const meta = supported
+          ? l.channel === 'PLUGIN'
+            ? labels.installPlugins
+            : labels.installMods
+          : labels.unsupportedShort;
+        const tip = supported
+          ? l.id === 'bukkit'
+            ? labels.loaderBukkitTitle
+            : `${name} · ${meta}`
+          : labels.loaderUnsupportedTip.replace('{loader}', name).replace('{ver}', mc.label);
+
+        return `<button
+          type="button"
+          class="dl-dd-option${active ? ' active' : ''}${!supported ? ' is-disabled' : ''}"
+          role="option"
+          aria-selected="${active}"
+          title="${escapeHtml(tip)}"
+          data-loader-val="${escapeHtml(l.id)}"
+          ${supported ? '' : 'disabled aria-disabled="true"'}
+        >
+          <span>
+            <strong class="dl-dd-opt-name">${escapeHtml(name)}</strong>
+            <span class="dl-dd-opt-meta">${escapeHtml(meta)}</span>
+          </span>
+          ${active ? '<span class="dl-dd-check">✓</span>' : ''}
+        </button>`;
+      }).join('');
+
+      menuEl.querySelectorAll<HTMLButtonElement>('[data-loader-val]').forEach((btn) => {
+        if (btn.disabled) return;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const next = btn.dataset.loaderVal as LoaderId;
+          const prevChannel = getSelectedLoader()?.channel;
+          const nextEntry = LOADERS.find((l) => l.id === next);
+          if (!nextEntry) return;
+          selectedLoaderId = next;
+          transientLoaderNote = '';
+          detailErrorMsg = '';
+          if (prevChannel !== nextEntry.channel) {
+            selectedTag = null;
+            resolvedDetail = null;
+          }
+          closeAllDropdowns();
+          render();
+        });
+      });
+    }
+
+    function renderReleaseList() {
+      const mc = getSelectedMc();
+      const loader = getSelectedLoader();
+
+      if (!tagsCache) {
+        releaseListEl.innerHTML = `<div class="dl-empty">${escapeHtml(labels.loadingTags)}</div>`;
+        return;
+      }
+
+      if (!mc || !loader) {
+        releaseListEl.innerHTML = `<div class="dl-empty">${escapeHtml(labels.releasePickGuide)}</div>`;
+        return;
+      }
+
+      const channelPool = tagsCache.tags.filter((t) => t.channel === loader.channel);
+      const filtered = channelPool.filter((t) => {
+        if (stabilityFilter === 'stable' && t.prerelease) return false;
+        if (stabilityFilter === 'pre' && !t.prerelease) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        releaseListEl.innerHTML = `<div class="dl-empty">${escapeHtml(labels.emptyFilter)}</div>`;
+        return;
+      }
+
+      const latestStableTag = channelPool.find((t) => !t.prerelease)?.tag ?? '';
+      const latestAnyTag = channelPool[0]?.tag ?? '';
+
+      releaseListEl.innerHTML = filtered
+        .map((t) => {
+          const isActive = t.tag === selectedTag;
+          // If we already fetched detail for this tag during this session, check whether it actually has a JAR for current MC
+          const cached = getCachedDetail(t.tag);
+          const knownUnsupported = cached ? !findAssetForSelection(cached, mc, loader) : false;
+
+          const badges: string[] = [];
+          if (t.tag === latestAnyTag && t.prerelease) {
+            badges.push(`<span class="dl-badge is-pre">${escapeHtml(labels.badgeLatestPre)}</span>`);
+          } else if (t.tag === latestStableTag) {
+            badges.push(`<span class="dl-badge is-stable">${escapeHtml(labels.badgeLatestStable)}</span>`);
+          } else if (t.prerelease) {
+            badges.push(`<span class="dl-badge is-pre">${escapeHtml(labels.badgePre)}</span>`);
+          } else {
+            badges.push(`<span class="dl-badge is-stable">${escapeHtml(labels.badgeStable)}</span>`);
+          }
+          if (knownUnsupported) {
+            badges.push(`<span class="dl-badge is-muted">${escapeHtml(labels.unsupportedShort)}</span>`);
+          }
+
+          return `<button
+            type="button"
+            class="dl-rel-item${isActive ? ' active' : ''}${knownUnsupported ? ' is-disabled' : ''}"
+            data-rel-tag="${escapeHtml(t.tag)}"
+            title="${escapeHtml(t.tag)}"
+          >
+            <div class="dl-rel-top">
+              <span class="dl-rel-tag">${escapeHtml(t.shortTag)}</span>
+              <span class="dl-rel-badges">${badges.join('')}</span>
+            </div>
+            <div class="dl-rel-sub">
+              <span>${escapeHtml(fmtDate(t.publishedAt))}</span>
+            </div>
+          </button>`;
+        })
+        .join('');
+
+      releaseListEl.querySelectorAll<HTMLButtonElement>('[data-rel-tag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextTag = btn.dataset.relTag || null;
+          if (!nextTag) return;
+          selectedTag = nextTag;
+          detailErrorMsg = '';
+          // Only read already-cached detail passively; DO NOT fetch until user clicks Changelog or Download!
+          resolvedDetail = getCachedDetail(nextTag);
+          renderReleaseList();
+          renderResultBar();
+        });
+      });
+    }
+
+    function renderResultBar() {
+      const mc = getSelectedMc();
+      const loader = getSelectedLoader();
+      const tagEntry = selectedTag && tagsCache ? tagsCache.tags.find((t) => t.tag === selectedTag) ?? null : null;
+
+      if (!mc || !loader || !tagEntry) {
+        resultInfoEl.innerHTML = `<span class="dl-result-placeholder">${escapeHtml(labels.resultIdle)}</span>`;
+        changelogBtn.disabled = true;
+        downloadBtn.disabled = true;
+        downloadBtnLabel.textContent = labels.downloadBtn;
+        return;
+      }
+
+      changelogBtn.disabled = isFetchingDetail;
+      downloadBtn.disabled = isFetchingDetail;
+      downloadBtnLabel.textContent = isFetchingDetail ? labels.downloadingBtn : labels.downloadBtn;
+
+      const detail = resolvedDetail && resolvedDetail.tag === tagEntry.tag ? resolvedDetail : null;
+      const asset = detail ? findAssetForSelection(detail, mc, loader) : null;
+      const proxyPrefix = resolveActiveProxy();
+
+      if (detailErrorMsg) {
+        resultInfoEl.innerHTML = `
+          <div class="dl-result-title">
+            <span class="dl-result-combo">MC ${escapeHtml(mc.label)} · ${escapeHtml(getLoaderDisplayName(loader))} · <strong>${escapeHtml(tagEntry.tag)}</strong></span>
+          </div>
+          <div class="dl-result-warn">${escapeHtml(detailErrorMsg)}</div>
+        `;
+        return;
+      }
+
+      if (!detail) {
+        resultInfoEl.innerHTML = `
+          <div class="dl-result-title">
+            <span class="dl-result-combo">MC ${escapeHtml(mc.label)} · ${escapeHtml(getLoaderDisplayName(loader))} · <strong>${escapeHtml(tagEntry.tag)}</strong></span>
+            <a class="dl-result-ext" href="${escapeHtml(tagEntry.htmlUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.viewNotes)}</a>
+          </div>
+          <div class="dl-result-hint">${escapeHtml(labels.resultReadyHint)}</div>
+        `;
+        return;
+      }
+
+      if (!asset) {
+        resultInfoEl.innerHTML = `
+          <div class="dl-result-title">
+            <span class="dl-result-combo">MC ${escapeHtml(mc.label)} · ${escapeHtml(getLoaderDisplayName(loader))} · <strong>${escapeHtml(tagEntry.tag)}</strong></span>
+            <a class="dl-result-ext" href="${escapeHtml(detail.htmlUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.viewNotes)}</a>
+          </div>
+          <div class="dl-result-warn">${escapeHtml(labels.noBuildForMc.replace('{tag}', tagEntry.shortTag).replace('{ver}', mc.label))}</div>
+        `;
+        downloadBtn.disabled = true;
+        return;
+      }
+
+      const sizeText = formatBytes(asset.size);
+      const cleanDigest = asset.digest ? asset.digest.replace(/^sha256:/i, '') : '';
+      const shortDigest = cleanDigest ? `${cleanDigest.slice(0, 16)}…${cleanDigest.slice(-8)}` : '';
+      const directUrl = `${proxyPrefix}${asset.url}`;
+
+      resultInfoEl.innerHTML = `
+        <div class="dl-result-title">
+          <span class="dl-result-combo">MC ${escapeHtml(mc.label)} · ${escapeHtml(getLoaderDisplayName(loader))} · <strong>${escapeHtml(tagEntry.tag)}</strong></span>
+          <a class="dl-result-ext" href="${escapeHtml(directUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.manualDownload)}</a>
+          <a class="dl-result-ext" href="${escapeHtml(detail.htmlUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.viewNotes)}</a>
+        </div>
+        <div class="dl-result-file">
+          <code>${escapeHtml(asset.name)}</code>
+          ${sizeText ? `<span>${escapeHtml(sizeText)}</span>` : ''}
+          <span>${escapeHtml(fmtDate(tagEntry.publishedAt))}</span>
+        </div>
+        <div class="dl-result-hash">
+          <span class="dl-hash-label">${escapeHtml(labels.hashLabel)}:</span>
+          ${
+            cleanDigest
+              ? `<button type="button" class="dl-hash-val is-copyable" data-copy-hash="${escapeHtml(cleanDigest)}" title="${escapeHtml(labels.copyHash)} · ${escapeHtml(cleanDigest)}">${escapeHtml(shortDigest)}</button>`
+              : `<span class="dl-hash-empty">${escapeHtml(labels.hashUnavailable)}</span>`
+          }
+        </div>
+      `;
+
+      const copyBtn = resultInfoEl.querySelector<HTMLButtonElement>('[data-copy-hash]');
+      copyBtn?.addEventListener('click', async () => {
+        const val = copyBtn.dataset.copyHash || '';
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          copyBtn.classList.add('is-copied');
+          showCopyToast(isEn ? 'Copied' : '已复制');
+          window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+          }, 1500);
+        } catch {
+          showCopyToast(isEn ? 'Copy failed' : '复制失败');
+        }
+      });
+    }
+
+    function render() {
+      wizardEl.hidden = false;
+      errorEl.hidden = true;
+      renderProxyDropdown();
+      renderMcDropdown();
+      renderLoaderDropdown();
+      renderReleaseList();
+      renderResultBar();
+    }
+
+    function renderFatalError() {
+      wizardEl.hidden = true;
+      errorEl.hidden = false;
+    }
+
+    // ---- Per-tag cache & lazy fetch ----
+    function getCachedDetail(tag: string): ReleaseDetail | null {
+      const stored = readJson<unknown>(`${KEY_DETAIL_PREFIX}${tag}`);
+      if (isValidDetailCache(stored) && Date.now() - stored.fetchedAt < DETAIL_TTL_MS) {
+        return stored;
+      }
+      return null;
+    }
+
+    async function fetchTagDetail(tag: string, force = false): Promise<ReleaseDetail | null> {
+      const cached = !force ? getCachedDetail(tag) : null;
+      // Only short-circuit from cache if it already contains real SHA-256 digests
+      const cachedHasDigest = Boolean(cached && cached.assets.some((a) => a.digest));
+      if (cached && cachedHasDigest) {
+        return cached;
+      }
+
+      // 1) Try per-tag GitHub API (+ mirror pool) first so we obtain SHA-256 digest!
+      const tagProviders = getTagDetailProviders(tag);
+      for (const provider of tagProviders) {
+        const start = performance.now();
+        try {
+          const reqUrl = force ? `${provider}${provider.includes('?') ? '&' : '?'}_t=${Date.now()}` : provider;
+          const res = await fetch(reqUrl, {
+            cache: force ? 'no-store' : 'default',
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(5000),
+          });
+          if (!res.ok) {
+            recordLatency(KEY_API_LAT, provider, performance.now() - start, false);
+            continue;
+          }
+          const json = await res.json();
+          const detail = normalizeSingleDetail(json, provider);
+          if (!detail) continue;
+          recordLatency(KEY_API_LAT, provider, performance.now() - start, true);
+          writeJson(`${KEY_DETAIL_PREFIX}${tag}`, detail);
+          return detail;
+        } catch {
+          recordLatency(KEY_API_LAT, provider, performance.now() - start, false);
+        }
+      }
+
+      // 2) Fallback: check in-memory session map populated during tags fetch (no extra request!)
+      const mem = sessionFallbackDetails.get(tag);
+      if (mem) {
+        writeJson(`${KEY_DETAIL_PREFIX}${tag}`, mem);
+        return mem;
+      }
+
+      // 3) Final fallback: re-fetch ungh.cc/releases just to extract this tag
+      try {
+        const res = await fetch('https://ungh.cc/repos/ZCT-Studio/erbium/releases', {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(6000),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const parsed = extractTagsAndSessionDetails(json, 'https://ungh.cc/repos/ZCT-Studio/erbium/releases');
+          if (parsed) {
+            parsed.details.forEach((d) => sessionFallbackDetails.set(d.tag, d));
+            const found = parsed.details.find((d) => d.tag === tag);
+            if (found) {
+              writeJson(`${KEY_DETAIL_PREFIX}${tag}`, found);
+              return found;
+            }
+          }
+        }
+      } catch {
+        // Ignore
+      }
+
+      return cached;
+    }
+
+    async function fetchTags(force: boolean) {
+      if (isFetchingTags) return;
+      isFetchingTags = true;
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add('is-busy');
+      refreshLabel.textContent = labels.refreshing;
+
+      setStatus(tagsCache ? labels.updatingBg : labels.loadingTags, 'busy');
+
+      const providers = getSortedApiListProviders();
+      let success: { tags: ReleaseTagEntry[]; details: ReleaseDetail[]; provider: string } | null = null;
+
+      for (const provider of providers) {
+        const start = performance.now();
+        try {
+          const reqUrl = force ? `${provider}${provider.includes('?') ? '&' : '?'}_t=${Date.now()}` : provider;
+          const res = await fetch(reqUrl, {
+            cache: force ? 'no-store' : 'default',
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(6000),
+          });
+          if (!res.ok) {
+            recordLatency(KEY_API_LAT, provider, performance.now() - start, false);
+            continue;
+          }
+          const json = await res.json();
+          const parsed = extractTagsAndSessionDetails(json, provider);
+          if (!parsed) {
+            recordLatency(KEY_API_LAT, provider, performance.now() - start, false);
+            continue;
+          }
+          recordLatency(KEY_API_LAT, provider, performance.now() - start, true);
+          success = { ...parsed, provider };
+          break;
+        } catch {
+          recordLatency(KEY_API_LAT, provider, performance.now() - start, false);
+        }
+      }
+
+      isFetchingTags = false;
+      refreshBtn.disabled = false;
+      refreshBtn.classList.remove('is-busy');
+      refreshLabel.textContent = labels.refreshBtn;
+
+      if (success) {
+        // Hold fallback details strictly in-memory for this session (localStorage keeps only lightweight tags!)
+        success.details.forEach((d) => sessionFallbackDetails.set(d.tag, d));
+
+        const newMax = getMaxPublishedMs(success.tags);
+        const oldMax = tagsCache?.maxPublishedMs ?? 0;
+        const isStale = Boolean(tagsCache) && (newMax < oldMax || (newMax === oldMax && success.tags.length < tagsCache!.tags.length));
+
+        if (isStale) {
+          setStatus(labels.newerKept, 'warn');
+          return;
+        }
+
+        const nextCache: TagsCache = {
+          fetchedAt: Date.now(),
+          maxPublishedMs: newMax,
+          provider: success.provider,
+          tags: success.tags,
+        };
+        tagsCache = nextCache;
+        writeJson(KEY_TAGS, nextCache);
+        render();
+        setStatus(
+          `${labels.cacheFresh.replace('{time}', fmtTime(nextCache.fetchedAt))} · ${labels.apiSource.replace('{host}', safeUrlHost(nextCache.provider))}`,
+          'normal',
+        );
+      } else if (tagsCache) {
+        setStatus(labels.cacheStaleWarn.replace('{time}', fmtTime(tagsCache.fetchedAt)), 'warn');
+      } else {
+        setStatus(labels.allFailedTitle, 'warn');
+        renderFatalError();
+      }
+    }
+
+    // Manual speed probe ONLY (never auto-runs on initial load!)
+    async function probeDownloadProxies() {
+      if (isProbing) return;
+      isProbing = true;
+      probeBtn.disabled = true;
+      probeLabel.textContent = labels.probing;
+
+      // Pick a known lightweight sample URL from resolvedDetail, sessionFallback, or official tag
+      let sampleUrl = resolvedDetail?.assets[0]?.url || '';
+      if (!sampleUrl) {
+        for (const d of sessionFallbackDetails.values()) {
+          if (d.assets[0]?.url) { sampleUrl = d.assets[0].url; break; }
+        }
+      }
+      if (!sampleUrl) {
+        sampleUrl = 'https://github.com/ZCT-Studio/erbium/releases/download/MOD/v1.4.2%2Bchristmas/erbium-v1.4.2%2Bchristmas%2Buniversal1.21.jar';
+      }
+
+      await Promise.all(
+        DOWNLOAD_PROXIES.map(async (prefix) => {
+          const start = performance.now();
+          try {
+            await fetch(`${prefix}${sampleUrl}`, {
+              method: 'HEAD',
+              mode: 'no-cors',
+              cache: 'no-store',
+              signal: AbortSignal.timeout(4000),
+            });
+            recordLatency(KEY_PROXY_LAT, prefix, performance.now() - start, true);
+          } catch {
+            recordLatency(KEY_PROXY_LAT, prefix, performance.now() - start, false);
+          }
+        }),
+      );
+
+      isProbing = false;
+      probeBtn.disabled = false;
+      probeLabel.textContent = labels.probeBtn;
+      renderProxyDropdown();
+      renderResultBar();
+    }
+
+    // ---- Modal handlers ----
+    function openModalForTag(tagEntry: ReleaseTagEntry, bodyHtml: string, extUrl?: string) {
+      modalTitleEl.textContent = labels.changelogTitle.replace('{tag}', tagEntry.tag);
+      modalExtEl.href = extUrl || tagEntry.htmlUrl;
+      modalBodyEl.innerHTML = bodyHtml;
+      modalEl.hidden = false;
+      modalCloseBtn.focus();
+    }
+
+    modalCloseBtn.addEventListener('click', () => { modalEl.hidden = true; });
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) modalEl.hidden = true;
+    });
+
+    // ---- Primary Actions: Left = Changelog Modal | Right = Download ----
+    changelogBtn.addEventListener('click', async () => {
+      const tag = selectedTag;
+      if (!tag || !tagsCache) return;
+      const tagEntry = tagsCache.tags.find((t) => t.tag === tag);
+      if (!tagEntry) return;
+
+      const existing = getCachedDetail(tag);
+      if (existing) {
+        resolvedDetail = existing;
+        renderReleaseList();
+        renderResultBar();
+        const html = renderSafeMarkdown(existing.markdown) || `<p class="dl-changelog-empty">${escapeHtml(labels.changelogEmpty)}</p>`;
+        openModalForTag(tagEntry, html, existing.htmlUrl);
+        if (!existing.assets.some((a) => a.digest)) {
+          void fetchTagDetail(tag).then((upgraded) => {
+            if (upgraded && upgraded.assets.some((a) => a.digest) && selectedTag === tag) {
+              resolvedDetail = upgraded;
+              renderReleaseList();
+              renderResultBar();
+            }
+          });
+        }
+        return;
+      }
+
+      openModalForTag(tagEntry, `<p class="dl-changelog-empty">${escapeHtml(labels.loadingTagDetail)}</p>`);
+      isFetchingDetail = true;
+      detailErrorMsg = '';
+      renderResultBar();
+
+      const detail = await fetchTagDetail(tag);
+      isFetchingDetail = false;
+      if (detail && selectedTag === tag) {
+        resolvedDetail = detail;
+        renderReleaseList();
+        renderResultBar();
+        const html = renderSafeMarkdown(detail.markdown) || `<p class="dl-changelog-empty">${escapeHtml(labels.changelogEmpty)}</p>`;
+        openModalForTag(tagEntry, html, detail.htmlUrl);
+      } else if (!detail) {
+        detailErrorMsg = labels.detailFailed.replace('{tag}', tag);
+        renderResultBar();
+        openModalForTag(tagEntry, `<p class="dl-changelog-empty">${escapeHtml(detailErrorMsg)}</p>`);
+      }
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      const mc = getSelectedMc();
+      const loader = getSelectedLoader();
+      const tag = selectedTag;
+      if (!mc || !loader || !tag || !tagsCache) return;
+
+      isFetchingDetail = true;
+      detailErrorMsg = '';
+      renderResultBar();
+
+      const detail = await fetchTagDetail(tag);
+      isFetchingDetail = false;
+
+      if (!detail) {
+        detailErrorMsg = labels.detailFailed.replace('{tag}', tag);
+        renderResultBar();
+        return;
+      }
+
+      resolvedDetail = detail;
+      renderReleaseList();
+      renderResultBar();
+
+      const asset = findAssetForSelection(detail, mc, loader);
+      if (!asset) return;
+
+      // Dynamically apply selected mirror prefix (never cached!)
+      const finalUrl = `${resolveActiveProxy()}${asset.url}`;
+      const a = document.createElement('a');
+      a.href = finalUrl;
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    // ---- Stability Filter & Toolbar ----
+    rootEl.querySelectorAll<HTMLButtonElement>('[data-dl-stability]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stabilityFilter = (btn.dataset.dlStability as 'all' | 'stable' | 'pre') || 'all';
+        rootEl.querySelectorAll('[data-dl-stability]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderReleaseList();
+      });
+    });
+
+    probeBtn.addEventListener('click', () => { void probeDownloadProxies(); });
+    refreshBtn.addEventListener('click', () => { void fetchTags(true); });
+    errorEl.querySelector<HTMLButtonElement>('[data-dl-inline-retry]')?.addEventListener('click', () => { void fetchTags(true); });
+
+    // Initial paint (no pre-selection!)
+    render();
+
+    // Boot SWR tags flow (no automatic proxy speed test on load!)
+    const forceOnLoad = consumeForceReloadFlag();
+    const rawCache = readJson<unknown>(KEY_TAGS);
+    if (isValidTagsCache(rawCache)) {
+      tagsCache = rawCache;
+      render();
+      setStatus(
+        `${labels.cacheFresh.replace('{time}', fmtTime(rawCache.fetchedAt))} · ${labels.apiSource.replace('{host}', safeUrlHost(rawCache.provider))}`,
+        'normal',
+      );
+      const isExpired = Date.now() - rawCache.fetchedAt >= TAGS_TTL_MS;
+      if (forceOnLoad || isExpired) {
+        void fetchTags(forceOnLoad);
+      }
+    } else {
+      void fetchTags(forceOnLoad);
+    }
+  });
+</script>
+
+<style>
+  .dl-center {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--ink);
+  }
+
+  .dl-util-bar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .dl-status-wrap {
+    min-width: 0;
+  }
+
+  .dl-status-text {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .dl-status-text[data-tone='busy'] { color: var(--accent); }
+  .dl-status-text[data-tone='warn'] { color: #e6a23c; }
+
+  .dl-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dl-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .dl-action-btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+  }
+
+  .dl-action-btn:disabled { opacity: 0.55; cursor: wait; }
+  .dl-action-btn.is-busy .dl-refresh-ico { animation: dl-spin 0.85s linear infinite; }
+
+  @keyframes dl-spin { to { transform: rotate(360deg); } }
+
+  /* Wizard Card */
+  .dl-wizard {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+  }
+
+  .dl-wizard[hidden],
+  .dl-error-card[hidden],
+  .dl-dd-menu[hidden] {
+    display: none;
+  }
+
+  /* Side-by-side custom dropdowns row */
+  .dl-selectors-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .dl-field-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .dl-field-note {
+    font-size: 0.7rem;
+    color: var(--muted);
+    min-height: 0;
+  }
+
+  /* Custom Dropdown Component */
+  .dl-dd {
+    position: relative;
+    width: 100%;
+  }
+
+  .dl-dd-proxy {
+    width: auto;
+  }
+
+  .dl-dd-trigger {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .dl-dd-trigger-compact {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background-color: var(--bg-surface);
+    font-size: 0.76rem;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .dl-dd-prefix {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .dl-dd-trigger:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+  }
+
+  .dl-dd.is-open .dl-dd-trigger {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .dl-dd-trigger:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .dl-dd-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dl-dd-value.is-placeholder {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .dl-dd-chev {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.18s ease;
+  }
+
+  .dl-dd.is-open .dl-dd-chev {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .dl-dd-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overscroll-behavior: contain;
+  }
+
+  .dl-dd-proxy .dl-dd-menu {
+    left: auto;
+    right: 0;
+    min-width: 280px;
+  }
+
+  :global([data-theme='light']) .dl-dd-menu {
+    box-shadow: 0 12px 28px rgba(73, 43, 60, 0.16);
+  }
+
+  :global(.dl-dd-option) {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 7px 10px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+
+  :global(.dl-dd-option:hover:not(:disabled)) {
+    background-color: var(--bg-surface-hover);
+  }
+
+  :global(.dl-dd-option.active) {
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  :global(.dl-dd-option.is-disabled),
+  :global(.dl-dd-option:disabled) {
+    opacity: 0.42;
+    color: var(--dim);
+    cursor: not-allowed;
+  }
+
+  :global(.dl-dd-opt-name) {
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  :global(.dl-dd-opt-meta) {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--dim);
+  }
+
+  :global(.dl-dd-check) {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+
+  :global(.dl-mono) {
+    font-family: var(--font-mono);
+  }
+
+  /* Step 2: Tags List */
+  .dl-step {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  }
+
+  .dl-step-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .dl-step-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .dl-seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+  }
+
+  .dl-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .dl-seg-btn:hover { color: var(--ink); }
+  .dl-seg-btn.active { background-color: var(--bg-active); color: var(--ink); }
+
+  .dl-release-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 7px;
+    max-height: 260px;
+    min-height: 84px;
+    overflow-y: auto;
+    padding-right: 4px;
+    overscroll-behavior: contain;
+  }
+
+  .dl-center.is-embedded .dl-release-list {
+    max-height: 170px;
+  }
+
+  :global(.dl-rel-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+  }
+
+  :global(.dl-rel-item:hover:not(.is-disabled)) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+  }
+
+  :global(.dl-rel-item.active) {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  }
+
+  :global(.dl-rel-item.is-disabled) {
+    opacity: 0.45;
+    border-style: dashed;
+    background-color: transparent;
+    color: var(--dim);
+  }
+
+  :global(.dl-rel-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  :global(.dl-rel-tag) {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.dl-rel-item.active .dl-rel-tag) { color: var(--accent); }
+
+  :global(.dl-rel-badges) {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  :global(.dl-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  :global(.dl-badge.is-stable) {
+    color: #5cd69a;
+    background-color: rgba(92, 214, 154, 0.12);
+    border-color: rgba(92, 214, 154, 0.3);
+  }
+
+  :global([data-theme='light'] .dl-badge.is-stable) {
+    color: #16794f;
+    background-color: rgba(22, 121, 79, 0.1);
+    border-color: rgba(22, 121, 79, 0.25);
+  }
+
+  :global(.dl-badge.is-pre) {
+    color: #f0b35e;
+    background-color: rgba(240, 179, 94, 0.12);
+    border-color: rgba(240, 179, 94, 0.3);
+  }
+
+  :global([data-theme='light'] .dl-badge.is-pre) {
+    color: #a65e0b;
+    background-color: rgba(166, 94, 11, 0.1);
+    border-color: rgba(166, 94, 11, 0.25);
+  }
+
+  :global(.dl-badge.is-muted) {
+    color: var(--dim);
+    background-color: var(--bg-surface);
+    border-color: var(--border);
+  }
+
+  :global(.dl-rel-sub) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--dim);
+  }
+
+  /* Result Bar */
+  .dl-result-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  }
+
+  .dl-result-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1 1 280px;
+  }
+
+  :global(.dl-result-placeholder),
+  :global(.dl-result-hint) {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  :global(.dl-result-warn) {
+    font-size: 0.8rem;
+    color: #e6a23c;
+  }
+
+  :global(.dl-result-title) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  :global(.dl-result-combo) {
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  :global(.dl-result-combo strong) {
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+
+  :global(.dl-result-ext) {
+    font-size: 0.74rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  :global(.dl-result-ext:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  :global(.dl-result-file) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 0.74rem;
+    color: var(--dim);
+  }
+
+  :global(.dl-result-file code) {
+    font-family: var(--font-mono);
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  :global(.dl-result-hash) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--dim);
+  }
+
+  :global(.dl-hash-label) {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  :global(.dl-hash-val) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink);
+    padding: 2px 7px;
+    border-radius: 4px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  :global(.dl-hash-val.is-copyable) {
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+
+  :global(.dl-hash-val.is-copyable:hover) {
+    border-color: var(--border-strong);
+    color: var(--accent);
+    background-color: var(--bg-surface-hover);
+  }
+
+  :global(.dl-hash-val.is-copied) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-active);
+    color: var(--accent);
+  }
+
+  /* Unified copy toast matching erbium-wiki */
+  :global(#erbium-copy-toast) {
+    position: fixed;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 300;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  :global(.erbium-copy-message) {
+    grid-area: 1 / 1;
+    position: relative;
+    overflow: hidden;
+    padding: 0.48rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--bg-surface);
+    color: var(--accent);
+    box-shadow: 0 4px 18px rgb(40 12 30 / 16%);
+    font: 600 0.875rem/1.5 var(--font-sans);
+    white-space: nowrap;
+    animation: erbium-copy-life 2.5s both;
+  }
+
+  :global(.erbium-copy-message::after) {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: erbium-copy-progress 2.15s linear both;
+  }
+
+  :global(.erbium-copy-message.is-leaving) {
+    animation: erbium-copy-leave 300ms ease-out forwards;
+  }
+
+  @keyframes erbium-copy-life {
+    0% { opacity: 0; transform: translateY(0.8rem); animation-timing-function: ease-out; }
+    10%, 86% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in-out; }
+    100% { opacity: 0; transform: translateY(-0.3rem); }
+  }
+
+  @keyframes erbium-copy-progress {
+    to { transform: scaleX(0); }
+  }
+
+  @keyframes erbium-copy-leave {
+    to { transform: translateY(calc(-100% - 0.45rem)); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.erbium-copy-message),
+    :global(.erbium-copy-message::after),
+    :global(.erbium-copy-message.is-leaving) {
+      animation: none;
+    }
+    :global(.erbium-copy-message.is-leaving) { visibility: hidden; }
+  }
+
+  :global(.dl-hash-empty) {
+    color: var(--dim);
+    font-style: italic;
+  }
+
+  .dl-result-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .dl-btn-secondary,
+  .dl-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+  }
+
+  .dl-btn-secondary {
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  .dl-btn-secondary:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+    color: var(--accent);
+  }
+
+  .dl-btn-secondary:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .dl-btn-primary {
+    border: 1px solid transparent;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .dl-btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .dl-btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .dl-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 12px;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+
+  .dl-error-card {
+    text-align: center;
+    padding: 26px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+  }
+
+  .dl-error-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .dl-error-desc { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+  .dl-error-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+
+  .dl-scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  /* Changelog Modal (global styles since modal is moved to document.body) */
+  :global(.dl-modal-backdrop) {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-color: rgba(12, 7, 12, 0.62);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  :global(.dl-modal-backdrop[hidden]) {
+    display: none;
+  }
+
+  :global(.dl-modal-card) {
+    width: min(680px, 100%);
+    max-height: min(78vh, 680px);
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  :global(.dl-modal-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg-toolbar);
+  }
+
+  :global(.dl-modal-title-wrap) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+
+  :global(.dl-modal-title) {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  :global(.dl-modal-ext) {
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  :global(.dl-modal-ext:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  :global(.dl-modal-close) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  :global(.dl-modal-close:hover) {
+    color: var(--ink);
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+  }
+
+  :global(.dl-modal-body) {
+    padding: 16px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 0.85rem;
+    line-height: 1.62;
+    color: var(--ink);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  :global(.dl-modal-body h3),
+  :global(.dl-modal-body h4) {
+    margin: 12px 0 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  :global(.dl-modal-body h3:first-child),
+  :global(.dl-modal-body h4:first-child) {
+    margin-top: 0;
+  }
+
+  :global(.dl-modal-body ul) { margin: 4px 0 10px; padding-left: 20px; }
+  :global(.dl-modal-body ul.dl-md-sub) { margin: 2px 0 4px; list-style-type: circle; }
+  :global(.dl-modal-body li) { margin: 4px 0; }
+  :global(.dl-modal-body p) { margin: 5px 0; }
+  :global(.dl-modal-body hr) { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  :global(.dl-modal-body a) { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  :global(.dl-modal-body code) {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  :global(.dl-changelog-empty) {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .dl-wizard { padding: 12px; }
+    .dl-selectors-row { grid-template-columns: 1fr; gap: 10px; }
+    .dl-release-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .dl-result-actions { width: 100%; }
+    .dl-btn-secondary, .dl-btn-primary { flex: 1 1 0; }
+  }
+</style>

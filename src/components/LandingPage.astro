@@ -2,6 +2,7 @@
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
 import { getErbiumStats } from '../lib/stats';
 import DownloadCenter from './DownloadCenter.astro';
+import ErinPeek from './ErinPeek.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -343,7 +344,24 @@ const totalSlides = 8;
         <section class="slide slide-hero is-visible" id="slide-0" data-slide="0">
           <div class="slide-inner hero-copy">
             <h1>
-              {t.heroPrefix}<span class="hero-accent">{t.heroAccent}</span>{t.heroSuffix}
+              {isEn ? (
+                <>
+                  Reclaim every{' '}
+                  <span class="erin-anchor">
+                    key
+                    <ErinPeek lang="en" />
+                  </span>{' '}
+                  in <span class="hero-accent">Minecraft</span>
+                </>
+              ) : (
+                <>
+                  掌控 <span class="hero-accent">Minecraft</span> 每一颗
+                  <span class="erin-anchor">
+                    按键
+                    <ErinPeek lang="zh" />
+                  </span>
+                </>
+              )}
             </h1>
             <p class="hero-desc">{t.heroDesc}</p>
             <a href={wikiHref} class="hero-cta">{t.heroCta}</a>
@@ -1382,6 +1400,11 @@ const totalSlides = 8;
 
       .hero-accent {
         color: var(--accent);
+      }
+
+      .erin-anchor {
+        position: relative;
+        display: inline-block;
       }
 
       .hero-desc {

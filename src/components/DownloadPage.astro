@@ -1,0 +1,485 @@
+---
+import DownloadCenter from './DownloadCenter.astro';
+import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isEn = lang === 'en';
+const commitHash = getCommitHash();
+const buildTimeIso = getBuildTimeIso();
+const buildTimeText = formatLocalizedDateTime(buildTimeIso, isEn ? 'en' : 'zh-CN');
+
+const homeHref = isEn ? `${base}/en-us/` : `${base}/zh-cn/`;
+const wikiHref = isEn ? 'https://wiki.er.zct-studio.cn/en-us/' : 'https://wiki.er.zct-studio.cn/zh-cn/';
+const studioHref = isEn ? 'https://studio.er.zct-studio.cn/en-us/' : 'https://studio.er.zct-studio.cn/zh-cn/';
+const dlZhHref = `${base}/zh-cn/download/`;
+const dlEnHref = `${base}/en-us/download/`;
+
+const t = isEn
+  ? {
+      pageTitle: 'Download · Erbium',
+      description: 'Download Erbium releases across Minecraft 1.20–26.4.1 with mirror pool, speed test, and SWR caching.',
+      heading: 'Download Center',
+      subtitle: 'Live releases from GitHub with automatic mirror failover, speed probing, and local SWR caching.',
+      backHome: 'Home',
+      navWiki: 'Wiki Docs',
+      navStudio: 'Icon Pack Studio',
+      themeAuto: 'System',
+      themeDark: 'Erbium Dark',
+      themeLight: 'Er₂O₃ Light',
+      poweredByPrefix: 'Powered by ',
+      poweredBySuffix: '',
+    }
+  : {
+      pageTitle: '下载中心 · Erbium',
+      description: '下载覆盖 Minecraft 1.20–26.4.1 的 Erbium 发行版，内置多节点代理池、测速与 SWR 本地缓存。',
+      heading: '下载中心',
+      subtitle: '实时获取 GitHub Releases，支持多代理节点测速、自动回退与 SWR 本地缓存（Ctrl+F5 可强制刷新）。',
+      backHome: '返回首页',
+      navWiki: 'Wiki 文档',
+      navStudio: '图标包工坊',
+      themeAuto: '跟随系统',
+      themeDark: 'Erbium 深色',
+      themeLight: 'Er₂O₃ 浅色',
+      poweredByPrefix: '使用 ',
+      poweredBySuffix: ' 驱动',
+    };
+---
+
+<!DOCTYPE html>
+<html lang={isEn ? 'en' : 'zh-CN'} data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{t.pageTitle}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#f8edf3" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const m = document.cookie.match(/(?:^|; )erbium_theme=([^;]+)/);
+        const c = m ? decodeURIComponent(m[1]) : null;
+        if (c === 'dark' || c === 'light') localStorage.setItem('starlight-theme', c);
+        else if (c === 'auto') localStorage.removeItem('starlight-theme');
+        const stored = localStorage.getItem('starlight-theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const resolved = stored === 'light' || stored === 'dark' ? stored : prefersLight ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <a href={homeHref} class="brand">
+            <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
+            <span class="brand-name">Erbium</span>
+          </a>
+          <span class="brand-tag">Download</span>
+          <a
+            href={`https://github.com/ZCT-Studio/erbium-web/commit/${commitHash}`}
+            target="_blank"
+            rel="noreferrer"
+            class="commit-pill"
+          >
+            #{commitHash}
+          </a>
+        </div>
+
+        <div class="header-actions">
+          <a href={homeHref} class="nav-link">{t.backHome}</a>
+          <a href={wikiHref} class="icon-btn" title={t.navWiki} aria-label={t.navWiki}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </a>
+          <a href={studioHref} class="icon-btn" title={t.navStudio} aria-label={t.navStudio}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </a>
+          <div class="segmented">
+            <a href={dlZhHref} class:list={[{ active: !isEn }]} data-set-lang="zh-cn">中</a>
+            <a href={dlEnHref} class:list={[{ active: isEn }]} data-set-lang="en-us">EN</a>
+          </div>
+          <button
+            type="button"
+            class="theme-btn"
+            id="theme-toggle"
+            data-mode="auto"
+            data-label-auto={t.themeAuto}
+            data-label-dark={t.themeDark}
+            data-label-light={t.themeLight}
+          >
+            <span class="theme-dot"></span>
+            <span class="theme-label" id="theme-label">{t.themeAuto}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dl-page-main">
+      <section class="dl-page-shell">
+        <div class="dl-page-head">
+          <h1>{t.heading}</h1>
+          <p>{t.subtitle}</p>
+        </div>
+        <DownloadCenter lang={lang} embedded={false} />
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span>
+            <a href="https://github.com/ZCT-Studio/erbium" target="_blank" rel="noreferrer">Erbium</a> ·{' '}
+            <a href="https://github.com/ZCT-Studio" target="_blank" rel="noreferrer">ZCT Studio</a> ·{' '}
+            <a href="https://github.com/ZCT-Studio/erbium/blob/main/LICENSE.md" target="_blank" rel="noreferrer">MPL-2.0</a>
+          </span>
+          <span>
+            <a href="https://github.com/ZCT-Studio/erbium-web" target="_blank" rel="noreferrer">Erbium-Web</a> ·{' '}
+            <a href="https://github.com/ZCT-Studio" target="_blank" rel="noreferrer">ZCT Studio</a> ·{' '}
+            <a href="https://github.com/ZCT-Studio/erbium-web/blob/main/LICENSE" target="_blank" rel="noreferrer">All Rights Reserved</a>
+          </span>
+        </div>
+        <div class="footer-right">
+          <span>
+            {isEn ? 'Built on ' : '构建于 '}
+            <time datetime={buildTimeIso} data-local-time={buildTimeIso} data-locale={isEn ? 'en' : 'zh-CN'}>
+              {buildTimeText}
+            </time>
+          </span>
+          <span>
+            {t.poweredByPrefix}
+            <a href="https://astro.build" target="_blank" rel="noreferrer">Astro</a>
+            {t.poweredBySuffix}
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('theme-toggle');
+      const labelEl = document.getElementById('theme-label');
+      const media = window.matchMedia('(prefers-color-scheme: light)');
+      type ThemeMode = 'auto' | 'dark' | 'light';
+
+      function writeSharedCookie(name: string, value: string) {
+        const host = window.location.hostname;
+        const isProd = host === 'er.zct-studio.cn' || host.endsWith('.er.zct-studio.cn');
+        const domain = isProd ? '; Domain=.er.zct-studio.cn; Secure' : '';
+        document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${domain}`;
+      }
+
+      function readSharedCookie(name: string): string | null {
+        const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          const lang = a.dataset.setLang;
+          if (lang) {
+            writeSharedCookie('erbium_lang', lang);
+            localStorage.setItem('erbium_lang', lang);
+          }
+        });
+      });
+
+      function getStoredMode(): ThemeMode {
+        const raw = readSharedCookie('erbium_theme') ?? localStorage.getItem('starlight-theme');
+        if (raw === 'dark' || raw === 'light') return raw;
+        return 'auto';
+      }
+
+      function applyTheme(mode: ThemeMode) {
+        const resolved = mode === 'auto' ? (media.matches ? 'light' : 'dark') : mode;
+        root.setAttribute('data-theme', resolved);
+        if (toggleBtn && labelEl) {
+          toggleBtn.setAttribute('data-mode', mode);
+          labelEl.textContent =
+            mode === 'dark'
+              ? toggleBtn.getAttribute('data-label-dark') || 'Erbium Dark'
+              : mode === 'light'
+                ? toggleBtn.getAttribute('data-label-light') || 'Er₂O₃ Light'
+                : toggleBtn.getAttribute('data-label-auto') || 'System';
+        }
+      }
+
+      applyTheme(getStoredMode());
+      toggleBtn?.addEventListener('click', () => {
+        const cur = getStoredMode();
+        const next: ThemeMode = cur === 'auto' ? 'dark' : cur === 'dark' ? 'light' : 'auto';
+        writeSharedCookie('erbium_theme', next);
+        if (next === 'auto') localStorage.removeItem('starlight-theme');
+        else localStorage.setItem('starlight-theme', next);
+        applyTheme(next);
+      });
+      media.addEventListener('change', () => {
+        if (getStoredMode() === 'auto') applyTheme('auto');
+      });
+
+      document.querySelectorAll<HTMLTimeElement>('time[data-local-time]').forEach((el) => {
+        const iso = el.dataset.localTime;
+        const locale = el.dataset.locale || 'zh-CN';
+        if (!iso) return;
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return;
+        el.textContent = new Intl.DateTimeFormat(locale, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(d);
+      });
+    </script>
+
+    <style>
+      :root,
+      [data-theme='dark'] {
+        --bg: #160f15;
+        --bg-sidebar: #140d14;
+        --bg-toolbar: #1c121a;
+        --bg-surface: #221620;
+        --bg-surface-hover: #2d1d2b;
+        --bg-active: #54334a;
+        --ink: #ffedf5;
+        --muted: #d3a4ba;
+        --dim: #a67d93;
+        --accent: #ffadc9;
+        --accent-ink: #1a0d16;
+        --border: rgba(101, 68, 88, 0.56);
+        --border-strong: #9b637e;
+        --header-bg: rgba(22, 15, 21, 0.86);
+      }
+
+      [data-theme='light'] {
+        --bg: #f8edf3;
+        --bg-sidebar: #f3dce8;
+        --bg-toolbar: #f8edf3;
+        --bg-surface: #fbf3f7;
+        --bg-surface-hover: #f3dce8;
+        --bg-active: #eed3e2;
+        --ink: #492b3c;
+        --muted: #7f526c;
+        --dim: #9b718a;
+        --accent: #c83d7b;
+        --accent-ink: #fff8fc;
+        --border: rgba(207, 165, 190, 0.72);
+        --border-strong: #c83d7b;
+        --header-bg: rgba(248, 237, 243, 0.88);
+      }
+
+      :root {
+        --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button { font-family: inherit; color: inherit; cursor: pointer; }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: 64px;
+        background-color: var(--header-bg);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(14px);
+      }
+
+      .header-inner {
+        height: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-wrap, .header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        font-size: 1.15rem;
+        letter-spacing: -0.025em;
+      }
+
+      .brand-icon { width: 26px; height: 26px; object-fit: contain; display: block; }
+      .brand-tag { color: var(--accent); font-weight: 700; font-size: 1.02rem; }
+
+      .commit-pill {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        color: var(--muted);
+      }
+
+      .nav-link {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 0 8px;
+      }
+      .nav-link:hover { color: var(--ink); }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        color: var(--muted);
+      }
+      .icon-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--bg-surface-hover); }
+
+      .segmented {
+        display: inline-flex;
+        height: 34px;
+        padding: 2px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+      }
+
+      .segmented a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 10px;
+        border-radius: 4px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .segmented a.active { background: var(--bg-active); color: var(--ink); }
+
+      .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        font-size: 0.82rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .theme-btn:hover { border-color: var(--border-strong); background: var(--bg-surface-hover); }
+      .theme-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+      .theme-btn[data-mode='auto'] .theme-dot { background: linear-gradient(135deg, var(--accent) 50%, var(--dim) 50%); }
+
+      .dl-page-main {
+        flex: 1 0 auto;
+        width: 100%;
+        padding: 36px 24px 48px;
+      }
+
+      .dl-page-shell {
+        max-width: 1060px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .dl-page-head h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+      }
+
+      .dl-page-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border);
+        background-color: var(--bg-sidebar);
+        padding: 16px 24px;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        max-width: 1060px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 24px;
+      }
+
+      .footer-left, .footer-right {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .footer-right { align-items: flex-end; }
+      .footer-left a:hover, .footer-right a { color: var(--accent); }
+
+      @media (max-width: 640px) {
+        .header-inner { padding: 0 14px; }
+        .brand-name, .brand-tag, .commit-pill, .theme-label, .nav-link { display: none; }
+        .dl-page-main { padding: 24px 14px 36px; }
+        .footer-right { align-items: flex-start; }
+      }
+    </style>
+  </body>
+</html>
