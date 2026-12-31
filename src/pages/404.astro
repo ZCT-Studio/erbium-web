@@ -1,6 +1,7 @@
 ---
 import ErinPeek from '../components/ErinPeek.astro';
 import SwRegister from '../components/SwRegister.astro';
+import MirrorHelper from '../components/MirrorHelper.astro';
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
 import { versionedPublicUrl } from '../lib/assetUrl';
 
@@ -148,7 +149,7 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
         <div class="nf-actions">
           <a href={`${base}/zh-cn/`} class="nf-btn nf-btn-primary" id="nf-home">返回首页</a>
           <a href={`${base}/zh-cn/download/`} class="nf-btn nf-btn-secondary" id="nf-dl">下载中心</a>
-          <a href="https://wiki.er.zct-studio.cn/zh-cn/" class="nf-btn nf-btn-secondary" id="nf-wiki">Wiki 文档</a>
+          <a href="https://wiki.er.zct-studio.cn/zh-cn/" data-domain-href="https://wiki.${domain}/zh-cn/" class="nf-btn nf-btn-secondary" id="nf-wiki">Wiki 文档</a>
         </div>
       </section>
     </main>
@@ -185,6 +186,7 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
             dlHref: `${base}/zh-cn/download/`,
             wiki: 'Wiki 文档',
             wikiHref: 'https://wiki.er.zct-studio.cn/zh-cn/',
+            wikiTpl: 'https://wiki.${domain}/zh-cn/',
             builtPrefix: '构建于 ',
             themeAuto: '跟随系统',
             themeDark: 'Erbium 深色',
@@ -215,6 +217,7 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
             dlHref: `${base}/en-us/download/`,
             wiki: 'Wiki Docs',
             wikiHref: 'https://wiki.er.zct-studio.cn/en-us/',
+            wikiTpl: 'https://wiki.${domain}/en-us/',
             builtPrefix: 'Built on ',
             themeAuto: 'System',
             themeDark: 'Erbium Dark',
@@ -286,6 +289,8 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
           const wikiEl = document.getElementById('nf-wiki');
           wikiEl.textContent = c.wiki;
           wikiEl.setAttribute('href', c.wikiHref);
+          wikiEl.setAttribute('data-domain-href', c.wikiTpl);
+          window.erbiumApplyDomainLinks?.(wikiEl.parentElement || document);
           document.getElementById('nf-built-prefix').textContent = c.builtPrefix;
 
           const erin = document.querySelector('[data-erin-peek]');
@@ -670,6 +675,7 @@ const buildTimeText = formatLocalizedDateTime(buildTimeIso, 'zh-CN');
         .nf-main { padding: 36px 16px 32px; }
       }
     </style>
+    <MirrorHelper />
     <SwRegister />
   </body>
 </html>

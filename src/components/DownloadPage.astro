@@ -1,6 +1,7 @@
 ---
 import DownloadCenter from './DownloadCenter.astro';
 import SwRegister from './SwRegister.astro';
+import MirrorHelper from './MirrorHelper.astro';
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
 import { versionedPublicUrl } from '../lib/assetUrl';
 
@@ -114,7 +115,7 @@ const t = isEn
           {!card && (
             <>
               <a href={homeHref} class="nav-link">{t.backHome}</a>
-              <a href={wikiHref} class="icon-btn" title={t.navWiki} aria-label={t.navWiki}>
+              <a href={wikiHref} data-domain-href={isEn ? 'https://wiki.${domain}/en-us/' : 'https://wiki.${domain}/zh-cn/'} class="icon-btn" title={t.navWiki} aria-label={t.navWiki}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                   <polyline points="14 2 14 8 20 8"></polyline>
@@ -123,7 +124,7 @@ const t = isEn
                   <line x1="10" y1="9" x2="8" y2="9"></line>
                 </svg>
               </a>
-              <a href={studioHref} class="icon-btn" title={t.navStudio} aria-label={t.navStudio}>
+              <a href={studioHref} data-domain-href={isEn ? 'https://studio.${domain}/en-us/' : 'https://studio.${domain}/zh-cn/'} class="icon-btn" title={t.navStudio} aria-label={t.navStudio}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
                   <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
@@ -564,6 +565,7 @@ const t = isEn
         .footer-right { align-items: flex-start; }
       }
     </style>
+    <MirrorHelper />
     <SwRegister />
   </body>
 </html>

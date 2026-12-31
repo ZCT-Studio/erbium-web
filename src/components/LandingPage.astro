@@ -5,6 +5,7 @@ import { getErbiumStats } from '../lib/stats';
 import DownloadCenter from './DownloadCenter.astro';
 import ErinPeek from './ErinPeek.astro';
 import SwRegister from './SwRegister.astro';
+import MirrorHelper from './MirrorHelper.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -253,7 +254,7 @@ const totalSlides = 8;
         </nav>
 
         <div class="header-controls">
-          <a href={wikiHref} class="icon-link" aria-label={t.navWiki} title={t.navWiki}>
+          <a href={wikiHref} data-domain-href={isEn ? 'https://wiki.${domain}/en-us/' : 'https://wiki.${domain}/zh-cn/'} class="icon-link" aria-label={t.navWiki} title={t.navWiki}>
             <svg
               width="17"
               height="17"
@@ -273,7 +274,7 @@ const totalSlides = 8;
             </svg>
           </a>
 
-          <a href={studioHref} class="icon-link" aria-label={t.navStudio} title={t.navStudio}>
+          <a href={studioHref} data-domain-href={isEn ? 'https://studio.${domain}/en-us/' : 'https://studio.${domain}/zh-cn/'} class="icon-link" aria-label={t.navStudio} title={t.navStudio}>
             <svg
               width="17"
               height="17"
@@ -367,7 +368,7 @@ const totalSlides = 8;
               )}
             </h1>
             <p class="hero-desc">{t.heroDesc}</p>
-            <a href={wikiHref} class="hero-cta">{t.heroCta}</a>
+            <a href={wikiHref} data-domain-href={isEn ? 'https://wiki.${domain}/en-us/' : 'https://wiki.${domain}/zh-cn/'} class="hero-cta">{t.heroCta}</a>
 
             <div class="hero-badges" aria-label={isEn ? 'Project links and stats' : '项目主页与统计'}>
               <a
@@ -2121,6 +2122,7 @@ const totalSlides = 8;
         }
       }
     </style>
+    <MirrorHelper />
     <SwRegister />
   </body>
 </html>
