@@ -1,8 +1,10 @@
 ---
 import { getCommitHash, getBuildTimeIso, formatLocalizedDateTime } from '../lib/buildInfo';
+import { versionedPublicUrl } from '../lib/assetUrl';
 import { getErbiumStats } from '../lib/stats';
 import DownloadCenter from './DownloadCenter.astro';
 import ErinPeek from './ErinPeek.astro';
+import SwRegister from './SwRegister.astro';
 
 interface Props {
   lang: 'zh' | 'en';
@@ -10,6 +12,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const logoUrl = versionedPublicUrl('/proprietary/erbium_embed.svg', base);
 const isEn = lang === 'en';
 const commitHash = getCommitHash();
 const buildTimeIso = getBuildTimeIso();
@@ -204,7 +207,7 @@ const totalSlides = 8;
     <meta name="twitter:title" content={t.title} />
     <meta name="twitter:description" content={t.description} />
     <meta name="twitter:image" content={isEn ? 'https://er.zct-studio.cn/og/en-us.png' : 'https://er.zct-studio.cn/og/zh-cn.png'} />
-    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
+    <link rel="icon" type="image/svg+xml" href={logoUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -229,7 +232,7 @@ const totalSlides = 8;
       <div class="header-inner">
         <div class="brand-wrap" translate="no">
           <a href={isEn ? homeEnHref : homeZhHref} class="brand">
-            <img class="brand-icon" src={`${base}/proprietary/erbium_embed.svg`} alt="Erbium" width="26" height="26" />
+            <img class="brand-icon" src={logoUrl} alt="Erbium" width="26" height="26" />
             <span>Erbium</span>
           </a>
           <a
@@ -974,31 +977,93 @@ const totalSlides = 8;
       });
 
       const numFmt = new Intl.NumberFormat('en-US');
-      fetch('https://api.github.com/repos/ZCT-Studio/erbium')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (typeof data?.stargazers_count === 'number') {
-            const numEl = document.getElementById('hero-gh-stars');
-            const wrapEl = document.getElementById('hero-gh-stat');
-            if (numEl) numEl.textContent = numFmt.format(data.stargazers_count);
-            wrapEl?.classList.remove('is-hidden');
-            document.getElementById('hero-gh-fallback')?.classList.add('is-live');
-          }
-        })
-        .catch(() => {});
+      const STATS_CACHE_KEY = 'erbium_hero_stats_v1';
+      const STATS_TTL_MS = 10 * 60 * 1000;
 
-      fetch('https://api.cfwidget.com/minecraft/mc-mods/erbium-ukm')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (typeof data?.downloads?.total === 'number') {
-            const numEl = document.getElementById('hero-cf-downloads');
-            const wrapEl = document.getElementById('hero-cf-stat');
-            if (numEl) numEl.textContent = numFmt.format(data.downloads.total);
-            wrapEl?.classList.remove('is-hidden');
-            document.getElementById('hero-cf-fallback')?.classList.add('is-live');
-          }
-        })
-        .catch(() => {});
+      const renderStars = (count: number) => {
+        const numEl = document.getElementById('hero-gh-stars');
+        const wrapEl = document.getElementById('hero-gh-stat');
+        if (numEl) numEl.textContent = numFmt.format(count);
+        wrapEl?.classList.remove('is-hidden');
+        document.getElementById('hero-gh-fallback')?.classList.add('is-live');
+      };
+
+      const renderDownloads = (count: number) => {
+        const numEl = document.getElementById('hero-cf-downloads');
+        const wrapEl = document.getElementById('hero-cf-stat');
+        if (numEl) numEl.textContent = numFmt.format(count);
+        wrapEl?.classList.remove('is-hidden');
+        document.getElementById('hero-cf-fallback')?.classList.add('is-live');
+      };
+
+      type StatsCache = { stars?: number; downloads?: number; updatedAt?: number };
+      let cachedStats: StatsCache = {};
+      try {
+        const raw = localStorage.getItem(STATS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as StatsCache;
+          if (parsed && typeof parsed === 'object') cachedStats = parsed;
+        }
+      } catch {}
+
+      if (typeof cachedStats.stars === 'number') renderStars(cachedStats.stars);
+      if (typeof cachedStats.downloads === 'number') renderDownloads(cachedStats.downloads);
+
+      const isStatsFresh =
+        typeof cachedStats.updatedAt === 'number' &&
+        Date.now() - cachedStats.updatedAt < STATS_TTL_MS &&
+        typeof cachedStats.stars === 'number' &&
+        typeof cachedStats.downloads === 'number';
+
+      if (!isStatsFresh) {
+        const nextCache: StatsCache = { ...cachedStats };
+        const saveCache = () => {
+          nextCache.updatedAt = Date.now();
+          try {
+            localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(nextCache));
+          } catch {}
+        };
+
+        const fetchLiveStars = async (): Promise<number | null> => {
+          try {
+            const r = await fetch('https://ungh.cc/stars/ZCT-Studio/erbium');
+            if (r.ok) {
+              const d = (await r.json()) as { totalStars?: number; stars?: Record<string, number> };
+              const count = d?.totalStars ?? d?.stars?.['ZCT-Studio/erbium'];
+              if (typeof count === 'number') return count;
+            }
+          } catch {}
+          try {
+            const r = await fetch('https://api.github.com/repos/ZCT-Studio/erbium');
+            if (r.ok) {
+              const d = (await r.json()) as { stargazers_count?: number };
+              if (typeof d?.stargazers_count === 'number') return d.stargazers_count;
+            }
+          } catch {}
+          return null;
+        };
+
+        fetchLiveStars()
+          .then((count) => {
+            if (typeof count === 'number') {
+              renderStars(count);
+              nextCache.stars = count;
+              saveCache();
+            }
+          })
+          .catch(() => {});
+
+        fetch('https://api.cfwidget.com/minecraft/mc-mods/erbium-ukm')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (typeof data?.downloads?.total === 'number') {
+              renderDownloads(data.downloads.total);
+              nextCache.downloads = data.downloads.total;
+              saveCache();
+            }
+          })
+          .catch(() => {});
+      }
     </script>
 
     <style>
@@ -2056,5 +2121,6 @@ const totalSlides = 8;
         }
       }
     </style>
+    <SwRegister />
   </body>
 </html>

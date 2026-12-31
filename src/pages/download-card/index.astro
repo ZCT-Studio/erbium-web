@@ -1,5 +1,8 @@
 ---
+import { versionedPublicUrl } from '../../lib/assetUrl';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const logoUrl = versionedPublicUrl('/proprietary/erbium_embed.svg', base);
 const fallbackUrl = `${base}/zh-cn/download-card/`;
 ---
 
@@ -10,7 +13,7 @@ const fallbackUrl = `${base}/zh-cn/download-card/`;
     <meta http-equiv="refresh" content={`2;url=${fallbackUrl}`} />
     <title>下载卡片 · Download Card · Erbium</title>
     <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
+    <link rel="icon" type="image/svg+xml" href={logoUrl} />
     <script is:inline define:vars={{ base }}>
       (() => {
         const m = document.cookie.match(/(?:^|; )erbium_lang=([^;]+)/);

@@ -1,5 +1,8 @@
 ---
+import { versionedPublicUrl } from '../../lib/assetUrl';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const logoUrl = versionedPublicUrl('/proprietary/erbium_embed.svg', base);
 const fallbackUrl = `${base}/zh-cn/download/`;
 ---
 
@@ -11,7 +14,7 @@ const fallbackUrl = `${base}/zh-cn/download/`;
     <title>下载中心 · Download · Erbium</title>
     <meta name="description" content="下载 Erbium 发行版 · Download Erbium releases across Minecraft 1.20–26.4.1." />
     <meta name="theme-color" content="#f8edf3" />
-    <link rel="icon" type="image/svg+xml" href={`${base}/proprietary/erbium_embed.svg`} />
+    <link rel="icon" type="image/svg+xml" href={logoUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Erbium" />
     <meta property="og:title" content="下载中心 · Download · Erbium" />
