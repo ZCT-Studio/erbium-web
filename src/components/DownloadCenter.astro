@@ -1002,6 +1002,11 @@ const serializedLabels = JSON.stringify(labels);
         const willOpen = menu.hidden;
         closeAllDropdowns(willOpen ? dd : undefined);
         menu.hidden = !willOpen;
+        if (willOpen && dd === ddProxy) {
+          const rect = trigger.getBoundingClientRect();
+          const menuW = Math.max(menu.offsetWidth, 260);
+          dd.classList.toggle('is-align-left', rect.right - menuW < 12);
+        }
         dd.classList.toggle('is-open', willOpen);
         trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       });
@@ -2453,7 +2458,18 @@ const serializedLabels = JSON.stringify(labels);
   .dl-dd-proxy .dl-dd-menu {
     left: auto;
     right: 0;
-    min-width: 280px;
+    min-width: min(260px, calc(100vw - 28px));
+    max-width: calc(100vw - 28px);
+  }
+
+  .dl-dd-proxy.is-align-left .dl-dd-menu {
+    left: 0;
+    right: auto;
+  }
+
+  .dl-dd-proxy :global(.dl-dd-option > span:first-child) {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   :global([data-theme='light']) .dl-dd-menu {
