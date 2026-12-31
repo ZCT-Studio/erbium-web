@@ -223,7 +223,14 @@ const t = isEn
         return m ? decodeURIComponent(m[1]) : null;
       }
 
+      const currentQuery = `${window.location.search}${window.location.hash}`;
       document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) => {
+        if (currentQuery) {
+          const baseHref = a.getAttribute('href') || '';
+          if (baseHref && !baseHref.includes('?')) {
+            a.setAttribute('href', `${baseHref}${currentQuery}`);
+          }
+        }
         a.addEventListener('click', () => {
           const lang = a.dataset.setLang;
           if (lang) {

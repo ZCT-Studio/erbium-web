@@ -68,6 +68,14 @@ const labels = isEn
       copiedHash: 'Copied',
       closeModal: 'Close',
       autoSwitchedLoader: 'Cleared {prev} (unsupported on MC {ver})',
+      singleAllVersions: 'All versions',
+      singleLoadingFile: 'Fetching asset details & SHA-256…',
+      singleBadMc: 'Unsupported Minecraft version: {val}',
+      singleBadLoader: 'Unknown loader: {val}',
+      singleLoaderUnsupported: '{loader} is not supported on Minecraft {ver}',
+      singleTagNotFound: 'Release "{val}" was not found in the {channel} channel.',
+      singleInvalidTitle: 'Unable to match requested download',
+      singleMirrorVia: 'Via {host}',
     }
   : {
       mcLabel: 'Minecraft 版本',
@@ -129,6 +137,14 @@ const labels = isEn
       copiedHash: '已复制',
       closeModal: '关闭',
       autoSwitchedLoader: '已清除 {prev}（MC {ver} 不支持）',
+      singleAllVersions: '全部版本',
+      singleLoadingFile: '正在获取文件信息与 SHA-256…',
+      singleBadMc: '不支持的 Minecraft 版本：{val}',
+      singleBadLoader: '未知加载器：{val}',
+      singleLoaderUnsupported: 'Minecraft {ver} 暂不支持 {loader}',
+      singleTagNotFound: '在 {channel} 频道中未找到版本「{val}」。',
+      singleInvalidTitle: '无法匹配指定的下载文件',
+      singleMirrorVia: '当前线路：{host}',
     };
 
 const serializedLabels = JSON.stringify(labels);
@@ -247,6 +263,9 @@ const serializedLabels = JSON.stringify(labels);
       </div>
     </section>
   </div>
+
+  <!-- Single-file direct download card (activated via ?mc=...&loader=...&version=...) -->
+  <section class="dl-single-card" data-dl-single hidden aria-live="polite"></section>
 
   <!-- Fatal error view (only when no cache and all APIs fail) -->
   <div class="dl-error-card" data-dl-error hidden>
@@ -802,6 +821,7 @@ const serializedLabels = JSON.stringify(labels);
     const refreshLabel = rootEl.querySelector<HTMLElement>('[data-dl-refresh-label]')!;
 
     const wizardEl = rootEl.querySelector<HTMLElement>('[data-dl-wizard]')!;
+    const singleEl = rootEl.querySelector<HTMLElement>('[data-dl-single]')!;
     const errorEl = rootEl.querySelector<HTMLElement>('[data-dl-error]')!;
     const loaderNote = rootEl.querySelector<HTMLElement>('[data-dl-loader-note]')!;
     const releaseListEl = rootEl.querySelector<HTMLElement>('[data-dl-release-list]')!;
@@ -840,6 +860,78 @@ const serializedLabels = JSON.stringify(labels);
     let isProbing = false;
     let transientLoaderNote = '';
     let selectedProxy = 'auto';
+
+    // Single-file mode parsed from URL query params: ?mc=...&loader=...&version=...
+    interface SingleQuerySpec {
+      rawMc: string;
+      rawLoader: string;
+      rawVersion: string;
+    }
+
+    function parseSingleQuery(): SingleQuerySpec | null {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const rawMc = (sp.get('mc') || sp.get('game') || sp.get('minecraft') || '').trim();
+        const rawLoader = (sp.get('loader') || sp.get('modloader') || '').trim();
+        const rawVersion = (sp.get('version') || sp.get('erbium') || sp.get('ver') || sp.get('tag') || '').trim();
+        if (rawMc && rawLoader && rawVersion) {
+          return { rawMc, rawLoader, rawVersion };
+        }
+      } catch {
+        // Ignore
+      }
+      return null;
+    }
+
+    function normalizeLoaderParam(raw: string): LoaderEntry | null {
+      const k = raw.trim().toLowerCase();
+      if (k === 'fabric') return LOADERS.find((l) => l.id === 'fabric') ?? null;
+      if (k === 'quilt') return LOADERS.find((l) => l.id === 'quilt') ?? null;
+      if (k === 'forge') return LOADERS.find((l) => l.id === 'forge') ?? null;
+      if (k === 'neoforge' || k === 'neo') return LOADERS.find((l) => l.id === 'neoforge') ?? null;
+      if (k === 'bukkit' || k === 'paper' || k === 'spigot' || k === 'purpur' || k === 'folia' || k === 'plugin') {
+        return LOADERS.find((l) => l.id === 'bukkit') ?? null;
+      }
+      return null;
+    }
+
+    function matchMcParam(raw: string): McVersionEntry | null {
+      const k = raw.trim().toLowerCase().replace(/^mc\s*/i, '');
+      return MC_VERSIONS.find((m) => m.id.toLowerCase() === k) ?? null;
+    }
+
+    function matchTagParam(channelPool: ReleaseTagEntry[], raw: string): ReleaseTagEntry | null {
+      if (channelPool.length === 0) return null;
+      const k = raw.trim().toLowerCase();
+      if (k === 'latest' || k === 'auto' || k === 'latest-stable' || k === 'stable') {
+        return channelPool.find((t) => !t.prerelease) ?? (k === 'latest' || k === 'auto' ? channelPool[0] : null);
+      }
+      if (k === 'latest-any' || k === 'newest') {
+        return channelPool[0];
+      }
+      if (k === 'latest-pre' || k === 'pre' || k === 'prerelease') {
+        return channelPool.find((t) => t.prerelease) ?? null;
+      }
+      const stripV = (s: string) => s.replace(/^v/i, '');
+      const kNoV = stripV(k);
+      // 1) Exact tag or shortTag
+      const exact =
+        channelPool.find((t) => t.tag.toLowerCase() === k) ??
+        channelPool.find((t) => t.shortTag.toLowerCase() === k) ??
+        channelPool.find((t) => stripV(t.shortTag.toLowerCase()) === kNoV);
+      if (exact) return exact;
+      // 2) Prefix before build metadata '+' (e.g., 1.4.2 matches v1.4.2+christmas)
+      return (
+        channelPool.find((t) => {
+          const base = stripV(t.shortTag.toLowerCase()).split('+')[0];
+          return base === kNoV;
+        }) ?? null
+      );
+    }
+
+    const singleSpec = parseSingleQuery();
+    let singleModeActive = Boolean(singleSpec);
+    let singleInFlightTag: string | null = null;
 
     const storedProxy = (() => {
       try {
@@ -979,7 +1071,8 @@ const serializedLabels = JSON.stringify(labels);
           }
           closeAllDropdowns();
           renderProxyDropdown();
-          renderResultBar();
+          if (singleModeActive) renderSingleCard();
+          else renderResultBar();
         });
       });
     }
@@ -1285,10 +1378,309 @@ const serializedLabels = JSON.stringify(labels);
       });
     }
 
+    function exitSingleMode() {
+      singleModeActive = false;
+      render();
+    }
+
+    function bindCopyHashButton(container: HTMLElement) {
+      const copyBtn = container.querySelector<HTMLButtonElement>('[data-copy-hash]');
+      copyBtn?.addEventListener('click', async () => {
+        const val = copyBtn.dataset.copyHash || '';
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          copyBtn.classList.add('is-copied');
+          showCopyToast(isEn ? 'Copied' : '已复制');
+          window.setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+          }, 1500);
+        } catch {
+          showCopyToast(isEn ? 'Copy failed' : '复制失败');
+        }
+      });
+    }
+
+    function ensureSingleDetailLoaded(tag: string, force = false) {
+      const cached = !force ? getCachedDetail(tag) : null;
+      if (cached) {
+        resolvedDetail = cached;
+        if (cached.assets.some((a) => a.digest)) {
+          return;
+        }
+      }
+      if (singleInFlightTag === tag && !force) return;
+      singleInFlightTag = tag;
+      isFetchingDetail = true;
+      detailErrorMsg = '';
+      renderSingleCard();
+
+      void fetchTagDetail(tag, force).then((detail) => {
+        if (singleInFlightTag === tag) singleInFlightTag = null;
+        isFetchingDetail = false;
+        if (!singleModeActive || selectedTag !== tag) return;
+        if (detail) {
+          resolvedDetail = detail;
+          detailErrorMsg = '';
+        } else if (!resolvedDetail || resolvedDetail.tag !== tag) {
+          detailErrorMsg = labels.detailFailed.replace('{tag}', tag);
+        }
+        renderSingleCard();
+      });
+    }
+
+    function renderSingleCard() {
+      if (!singleModeActive || !singleSpec) {
+        singleEl.hidden = true;
+        return;
+      }
+
+      const mc = matchMcParam(singleSpec.rawMc);
+      const loader = normalizeLoaderParam(singleSpec.rawLoader);
+
+      const renderSingleError = (reason: string, extUrl?: string) => {
+        singleEl.innerHTML = `
+          <div class="dl-single-head">
+            <div class="dl-single-title-group">
+              <span class="dl-single-icon is-warn" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </span>
+              <div class="dl-single-title-text">
+                <div class="dl-single-title-row">
+                  <strong class="dl-single-ver">${escapeHtml(labels.singleInvalidTitle)}</strong>
+                </div>
+                <div class="dl-single-chips">
+                  <span class="dl-single-chip">MC ${escapeHtml(singleSpec.rawMc)}</span>
+                  <span class="dl-single-chip">${escapeHtml(singleSpec.rawLoader)}</span>
+                  <span class="dl-single-chip">${escapeHtml(singleSpec.rawVersion)}</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="dl-single-switch" data-dl-exit-single>${escapeHtml(labels.singleAllVersions)}</button>
+          </div>
+          <div class="dl-single-box is-warn">
+            <div class="dl-result-warn">${escapeHtml(reason)}</div>
+          </div>
+          <div class="dl-single-foot">
+            <a class="dl-result-ext" href="${escapeHtml(extUrl || 'https://github.com/ZCT-Studio/erbium/releases')}" target="_blank" rel="noreferrer">${escapeHtml(labels.officialBtn)}</a>
+            <div class="dl-single-actions">
+              <button type="button" class="dl-btn-secondary" data-dl-exit-single>${escapeHtml(labels.singleAllVersions)}</button>
+            </div>
+          </div>
+        `;
+        singleEl.querySelectorAll<HTMLButtonElement>('[data-dl-exit-single]').forEach((b) => {
+          b.addEventListener('click', exitSingleMode);
+        });
+      };
+
+      if (!mc) {
+        renderSingleError(labels.singleBadMc.replace('{val}', singleSpec.rawMc));
+        return;
+      }
+      if (!loader) {
+        renderSingleError(labels.singleBadLoader.replace('{val}', singleSpec.rawLoader));
+        return;
+      }
+      if (!mc.loaders.includes(loader.id)) {
+        selectedMcId = mc.id;
+        renderSingleError(
+          labels.singleLoaderUnsupported
+            .replace('{loader}', getLoaderDisplayName(loader))
+            .replace('{ver}', mc.label),
+        );
+        return;
+      }
+
+      selectedMcId = mc.id;
+      selectedLoaderId = loader.id;
+
+      if (!tagsCache) {
+        singleEl.innerHTML = `
+          <div class="dl-single-head">
+            <div class="dl-single-title-group">
+              <span class="dl-single-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <div class="dl-single-title-text">
+                <div class="dl-single-title-row">
+                  <strong class="dl-single-ver">Erbium ${escapeHtml(singleSpec.rawVersion)}</strong>
+                </div>
+                <div class="dl-single-chips">
+                  <span class="dl-single-chip">MC ${escapeHtml(mc.label)}</span>
+                  <span class="dl-single-chip">${escapeHtml(getLoaderDisplayName(loader))}</span>
+                  <span class="dl-single-chip is-mono">${escapeHtml(loader.channel === 'PLUGIN' ? labels.installPlugins : labels.installMods)}</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="dl-single-switch" data-dl-exit-single>${escapeHtml(labels.singleAllVersions)}</button>
+          </div>
+          <div class="dl-single-box">
+            <div class="dl-single-loading">${escapeHtml(labels.loadingTags)}</div>
+          </div>
+        `;
+        singleEl.querySelector<HTMLButtonElement>('[data-dl-exit-single]')?.addEventListener('click', exitSingleMode);
+        return;
+      }
+
+      const channelPool = tagsCache.tags.filter((t) => t.channel === loader.channel);
+      const tagEntry = matchTagParam(channelPool, singleSpec.rawVersion);
+      if (!tagEntry) {
+        renderSingleError(
+          labels.singleTagNotFound
+            .replace('{val}', singleSpec.rawVersion)
+            .replace('{channel}', loader.channel),
+        );
+        return;
+      }
+
+      const tagChanged = selectedTag !== tagEntry.tag;
+      selectedTag = tagEntry.tag;
+      if (tagChanged) {
+        resolvedDetail = getCachedDetail(tagEntry.tag);
+        detailErrorMsg = '';
+      }
+
+      const latestStableTag = channelPool.find((t) => !t.prerelease)?.tag ?? '';
+      const latestAnyTag = channelPool[0]?.tag ?? '';
+      let badgeHtml = '';
+      if (tagEntry.tag === latestAnyTag && tagEntry.prerelease) {
+        badgeHtml = `<span class="dl-badge is-pre">${escapeHtml(labels.badgeLatestPre)}</span>`;
+      } else if (tagEntry.tag === latestStableTag) {
+        badgeHtml = `<span class="dl-badge is-stable">${escapeHtml(labels.badgeLatestStable)}</span>`;
+      } else if (tagEntry.prerelease) {
+        badgeHtml = `<span class="dl-badge is-pre">${escapeHtml(labels.badgePre)}</span>`;
+      } else {
+        badgeHtml = `<span class="dl-badge is-stable">${escapeHtml(labels.badgeStable)}</span>`;
+      }
+
+      const detail = resolvedDetail && resolvedDetail.tag === tagEntry.tag ? resolvedDetail : null;
+      const asset = detail ? findAssetForSelection(detail, mc, loader) : null;
+      const installFolder = loader.channel === 'PLUGIN' ? labels.installPlugins : labels.installMods;
+
+      // Auto-fetch tag detail (for filename, size, SHA-256) on first resolution
+      if ((!detail || !detail.assets.some((a) => a.digest)) && !detailErrorMsg && singleInFlightTag !== tagEntry.tag) {
+        ensureSingleDetailLoaded(tagEntry.tag, false);
+      }
+
+      const proxyPrefix = resolveActiveProxy();
+      const proxyHost = proxyPrefix ? safeUrlHost(proxyPrefix) : labels.proxyDirect;
+      const canDownload = Boolean(!isFetchingDetail && (!detail || asset));
+
+      let boxHtml = '';
+      if (detailErrorMsg) {
+        boxHtml = `<div class="dl-result-warn">${escapeHtml(detailErrorMsg)}</div>`;
+      } else if (!detail) {
+        boxHtml = `<div class="dl-single-loading">${escapeHtml(labels.singleLoadingFile)}</div>`;
+      } else if (!asset) {
+        boxHtml = `<div class="dl-result-warn">${escapeHtml(labels.noBuildForMc.replace('{tag}', tagEntry.shortTag).replace('{ver}', mc.label))}</div>`;
+      } else {
+        const sizeText = formatBytes(asset.size);
+        const cleanDigest = asset.digest ? asset.digest.replace(/^sha256:/i, '') : '';
+        const shortDigest = cleanDigest ? `${cleanDigest.slice(0, 16)}…${cleanDigest.slice(-8)}` : '';
+        boxHtml = `
+          <div class="dl-single-file-row">
+            <code class="dl-single-filename" title="${escapeHtml(asset.name)}">${escapeHtml(asset.name)}</code>
+            ${sizeText ? `<span class="dl-single-size">${escapeHtml(sizeText)}</span>` : ''}
+          </div>
+          <div class="dl-single-meta-row">
+            <div class="dl-result-hash">
+              <span class="dl-hash-label">${escapeHtml(labels.hashLabel)}:</span>
+              ${
+                cleanDigest
+                  ? `<button type="button" class="dl-hash-val is-copyable" data-copy-hash="${escapeHtml(cleanDigest)}" title="${escapeHtml(labels.copyHash)} · ${escapeHtml(cleanDigest)}">${escapeHtml(shortDigest)}</button>`
+                  : isFetchingDetail
+                    ? `<span class="dl-hash-empty">${escapeHtml(labels.singleLoadingFile)}</span>`
+                    : `<span class="dl-hash-empty">${escapeHtml(labels.hashUnavailable)}</span>`
+              }
+            </div>
+            <span class="dl-single-via">${escapeHtml(labels.singleMirrorVia.replace('{host}', proxyHost))}</span>
+          </div>
+        `;
+      }
+
+      singleEl.innerHTML = `
+        <div class="dl-single-head">
+          <div class="dl-single-title-group">
+            <span class="dl-single-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+            </span>
+            <div class="dl-single-title-text">
+              <div class="dl-single-title-row">
+                <strong class="dl-single-ver">Erbium ${escapeHtml(tagEntry.shortTag)}</strong>
+                ${badgeHtml}
+              </div>
+              <div class="dl-single-chips">
+                <span class="dl-single-chip">MC ${escapeHtml(mc.label)}</span>
+                <span class="dl-single-chip">${escapeHtml(getLoaderDisplayName(loader))}</span>
+                <span class="dl-single-chip is-mono">${escapeHtml(installFolder)}</span>
+                <span class="dl-single-date">${escapeHtml(fmtDate(tagEntry.publishedAt))}</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="dl-single-switch" data-dl-exit-single>${escapeHtml(labels.singleAllVersions)}</button>
+        </div>
+
+        <div class="dl-single-box${!asset && detail ? ' is-warn' : ''}">
+          ${boxHtml}
+        </div>
+
+        <div class="dl-single-foot">
+          <a class="dl-result-ext" href="${escapeHtml(detail?.htmlUrl || tagEntry.htmlUrl)}" target="_blank" rel="noreferrer">${escapeHtml(labels.viewNotes)}</a>
+          <div class="dl-single-actions">
+            <button type="button" class="dl-btn-secondary" data-dl-single-changelog ${isFetchingDetail && !detail ? 'disabled' : ''}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>${escapeHtml(labels.changelogBtn)}</span>
+            </button>
+            <button type="button" class="dl-btn-primary" data-dl-single-download ${canDownload ? '' : 'disabled'}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>${escapeHtml(isFetchingDetail && !detail ? labels.downloadingBtn : labels.downloadBtn)}</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      bindCopyHashButton(singleEl);
+      singleEl.querySelector<HTMLButtonElement>('[data-dl-exit-single]')?.addEventListener('click', exitSingleMode);
+      singleEl.querySelector<HTMLButtonElement>('[data-dl-single-changelog]')?.addEventListener('click', () => {
+        void handleOpenChangelog();
+      });
+      singleEl.querySelector<HTMLButtonElement>('[data-dl-single-download]')?.addEventListener('click', () => {
+        void handleTriggerDownload();
+      });
+    }
+
     function render() {
-      wizardEl.hidden = false;
       errorEl.hidden = true;
       renderProxyDropdown();
+      if (singleModeActive) {
+        wizardEl.hidden = true;
+        singleEl.hidden = false;
+        renderSingleCard();
+        return;
+      }
+      singleEl.hidden = true;
+      wizardEl.hidden = false;
       renderMcDropdown();
       renderLoaderDropdown();
       renderReleaseList();
@@ -1297,6 +1689,7 @@ const serializedLabels = JSON.stringify(labels);
 
     function renderFatalError() {
       wizardEl.hidden = true;
+      singleEl.hidden = true;
       errorEl.hidden = false;
     }
 
@@ -1492,7 +1885,8 @@ const serializedLabels = JSON.stringify(labels);
       probeBtn.disabled = false;
       probeLabel.textContent = labels.probeBtn;
       renderProxyDropdown();
-      renderResultBar();
+      if (singleModeActive) renderSingleCard();
+      else renderResultBar();
     }
 
     // ---- Modal handlers ----
@@ -1509,8 +1903,17 @@ const serializedLabels = JSON.stringify(labels);
       if (e.target === modalEl) modalEl.hidden = true;
     });
 
+    function refreshActiveView() {
+      if (singleModeActive) {
+        renderSingleCard();
+      } else {
+        renderReleaseList();
+        renderResultBar();
+      }
+    }
+
     // ---- Primary Actions: Left = Changelog Modal | Right = Download ----
-    changelogBtn.addEventListener('click', async () => {
+    async function handleOpenChangelog() {
       const tag = selectedTag;
       if (!tag || !tagsCache) return;
       const tagEntry = tagsCache.tags.find((t) => t.tag === tag);
@@ -1519,16 +1922,14 @@ const serializedLabels = JSON.stringify(labels);
       const existing = getCachedDetail(tag);
       if (existing) {
         resolvedDetail = existing;
-        renderReleaseList();
-        renderResultBar();
+        refreshActiveView();
         const html = renderSafeMarkdown(existing.markdown) || `<p class="dl-changelog-empty">${escapeHtml(labels.changelogEmpty)}</p>`;
         openModalForTag(tagEntry, html, existing.htmlUrl);
         if (!existing.assets.some((a) => a.digest)) {
           void fetchTagDetail(tag).then((upgraded) => {
             if (upgraded && upgraded.assets.some((a) => a.digest) && selectedTag === tag) {
               resolvedDetail = upgraded;
-              renderReleaseList();
-              renderResultBar();
+              refreshActiveView();
             }
           });
         }
@@ -1538,24 +1939,23 @@ const serializedLabels = JSON.stringify(labels);
       openModalForTag(tagEntry, `<p class="dl-changelog-empty">${escapeHtml(labels.loadingTagDetail)}</p>`);
       isFetchingDetail = true;
       detailErrorMsg = '';
-      renderResultBar();
+      refreshActiveView();
 
       const detail = await fetchTagDetail(tag);
       isFetchingDetail = false;
       if (detail && selectedTag === tag) {
         resolvedDetail = detail;
-        renderReleaseList();
-        renderResultBar();
+        refreshActiveView();
         const html = renderSafeMarkdown(detail.markdown) || `<p class="dl-changelog-empty">${escapeHtml(labels.changelogEmpty)}</p>`;
         openModalForTag(tagEntry, html, detail.htmlUrl);
       } else if (!detail) {
         detailErrorMsg = labels.detailFailed.replace('{tag}', tag);
-        renderResultBar();
+        refreshActiveView();
         openModalForTag(tagEntry, `<p class="dl-changelog-empty">${escapeHtml(detailErrorMsg)}</p>`);
       }
-    });
+    }
 
-    downloadBtn.addEventListener('click', async () => {
+    async function handleTriggerDownload() {
       const mc = getSelectedMc();
       const loader = getSelectedLoader();
       const tag = selectedTag;
@@ -1563,20 +1963,19 @@ const serializedLabels = JSON.stringify(labels);
 
       isFetchingDetail = true;
       detailErrorMsg = '';
-      renderResultBar();
+      refreshActiveView();
 
       const detail = await fetchTagDetail(tag);
       isFetchingDetail = false;
 
       if (!detail) {
         detailErrorMsg = labels.detailFailed.replace('{tag}', tag);
-        renderResultBar();
+        refreshActiveView();
         return;
       }
 
       resolvedDetail = detail;
-      renderReleaseList();
-      renderResultBar();
+      refreshActiveView();
 
       const asset = findAssetForSelection(detail, mc, loader);
       if (!asset) return;
@@ -1590,7 +1989,10 @@ const serializedLabels = JSON.stringify(labels);
       document.body.appendChild(a);
       a.click();
       a.remove();
-    });
+    }
+
+    changelogBtn.addEventListener('click', () => { void handleOpenChangelog(); });
+    downloadBtn.addEventListener('click', () => { void handleTriggerDownload(); });
 
     // ---- Stability Filter & Toolbar ----
     rootEl.querySelectorAll<HTMLButtonElement>('[data-dl-stability]').forEach((btn) => {
@@ -1602,7 +2004,13 @@ const serializedLabels = JSON.stringify(labels);
     });
 
     probeBtn.addEventListener('click', () => { void probeDownloadProxies(); });
-    refreshBtn.addEventListener('click', () => { void fetchTags(true); });
+    refreshBtn.addEventListener('click', () => {
+      void fetchTags(true).then(() => {
+        if (singleModeActive && selectedTag) {
+          ensureSingleDetailLoaded(selectedTag, true);
+        }
+      });
+    });
     errorEl.querySelector<HTMLButtonElement>('[data-dl-inline-retry]')?.addEventListener('click', () => { void fetchTags(true); });
 
     // Initial paint (no pre-selection!)
@@ -1709,9 +2117,210 @@ const serializedLabels = JSON.stringify(labels);
   }
 
   .dl-wizard[hidden],
+  .dl-single-card[hidden],
   .dl-error-card[hidden],
   .dl-dd-menu[hidden] {
     display: none;
+  }
+
+  /* Single-file Direct Download Card */
+  .dl-single-card {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+  }
+
+  :global(.dl-single-head) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 12px;
+  }
+
+  :global(.dl-single-title-group) {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  :global(.dl-single-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+    background: color-mix(in srgb, var(--accent) 13%, var(--bg));
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  :global(.dl-single-icon.is-warn) {
+    border-color: rgba(230, 162, 60, 0.36);
+    background: rgba(230, 162, 60, 0.12);
+    color: #e6a23c;
+  }
+
+  :global(.dl-single-title-text) {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  :global(.dl-single-title-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  :global(.dl-single-ver) {
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  :global(.dl-single-chips) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 6px;
+  }
+
+  :global(.dl-single-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :global(.dl-single-chip.is-mono) {
+    font-family: var(--font-mono);
+  }
+
+  :global(.dl-single-date) {
+    font-size: 0.72rem;
+    color: var(--dim);
+    margin-left: 2px;
+  }
+
+  :global(.dl-single-switch) {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+
+  :global(.dl-single-switch:hover) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-surface-hover);
+    color: var(--accent);
+  }
+
+  :global(.dl-single-box) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+  }
+
+  :global(.dl-single-box.is-warn) {
+    border-color: rgba(230, 162, 60, 0.35);
+    background-color: rgba(230, 162, 60, 0.06);
+  }
+
+  :global(.dl-single-file-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  :global(.dl-single-filename) {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  :global(.dl-single-size) {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  :global(.dl-single-meta-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  :global(.dl-single-via) {
+    font-size: 0.7rem;
+    color: var(--dim);
+    font-family: var(--font-mono);
+  }
+
+  :global(.dl-single-loading) {
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 2px 0;
+  }
+
+  :global(.dl-single-foot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding-top: 2px;
+  }
+
+  :global(.dl-single-actions) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   /* Side-by-side custom dropdowns row */
@@ -2269,8 +2878,8 @@ const serializedLabels = JSON.stringify(labels);
     flex-shrink: 0;
   }
 
-  .dl-btn-secondary,
-  .dl-btn-primary {
+  .dl-center :global(.dl-btn-secondary),
+  .dl-center :global(.dl-btn-primary) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2287,28 +2896,28 @@ const serializedLabels = JSON.stringify(labels);
     transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
   }
 
-  .dl-btn-secondary {
+  .dl-center :global(.dl-btn-secondary) {
     border: 1px solid var(--border);
     background-color: var(--bg);
     color: var(--ink);
   }
 
-  .dl-btn-secondary:hover:not(:disabled) {
+  .dl-center :global(.dl-btn-secondary:hover:not(:disabled)) {
     border-color: var(--border-strong);
     background-color: var(--bg-surface-hover);
     color: var(--accent);
   }
 
-  .dl-btn-secondary:disabled { opacity: 0.42; cursor: not-allowed; }
+  .dl-center :global(.dl-btn-secondary:disabled) { opacity: 0.42; cursor: not-allowed; }
 
-  .dl-btn-primary {
+  .dl-center :global(.dl-btn-primary) {
     border: 1px solid transparent;
     background-color: var(--accent);
     color: var(--accent-ink);
   }
 
-  .dl-btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
-  .dl-btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
+  .dl-center :global(.dl-btn-primary:hover:not(:disabled)) { filter: brightness(1.06); }
+  .dl-center :global(.dl-btn-primary:disabled) { opacity: 0.42; cursor: not-allowed; }
 
   .dl-empty {
     grid-column: 1 / -1;
@@ -2469,10 +3078,13 @@ const serializedLabels = JSON.stringify(labels);
   }
 
   @media (max-width: 768px) {
-    .dl-wizard { padding: 12px; }
+    .dl-wizard,
+    .dl-single-card { padding: 12px; }
     .dl-selectors-row { grid-template-columns: 1fr; gap: 10px; }
     .dl-release-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-    .dl-result-actions { width: 100%; }
-    .dl-btn-secondary, .dl-btn-primary { flex: 1 1 0; }
+    .dl-result-actions,
+    :global(.dl-single-actions) { width: 100%; }
+    .dl-center :global(.dl-btn-secondary),
+    .dl-center :global(.dl-btn-primary) { flex: 1 1 0; }
   }
 </style>
